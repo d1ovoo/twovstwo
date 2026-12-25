@@ -1,0 +1,154 @@
+[
+ {
+  "attempt": 1,
+  "name": "a01",
+  "against": "gen1",
+  "when": "2026-12-24 14:25",
+  "why": "In the pilots each round of learning changed the players very little (drift about 0.002, where 0.01 is still safe), so matches are studied too lightly.",
+  "prediction": "Learns faster from the same matches and beats the current players at least 55% of the time. Little effect on passing.",
+  "change": {
+   "minibatches": 16
+  },
+  "screen": {
+   "win": 0.4668,
+   "table": [
+    [
+     0.4565,
+     0.4665,
+     0.4775
+    ]
+   ],
+   "promising": false
+  },
+  "outcome": "rejected at the screen",
+  "training_seconds": 247
+ },
+ {
+  "attempt": 2,
+  "name": "a02",
+  "against": "gen1",
+  "when": "2026-12-24 14:29",
+  "why": "A pass pays off only when a goal follows, often more than 5 seconds later. With 0.99 per tenth of a second, a goal 10 seconds away counts for only 37%.",
+  "prediction": "Players value build-up more: more passes and attack-and-cover, and a win rate slightly above 50%.",
+  "change": {
+   "discount": 0.995
+  },
+  "screen": {
+   "win": 0.4087,
+   "table": [
+    [
+     0.3545,
+     0.4715,
+     0.4
+    ]
+   ],
+   "promising": false
+  },
+  "outcome": "rejected at the screen",
+  "training_seconds": 156
+ },
+ {
+  "attempt": 3,
+  "name": "a03",
+  "against": "gen1",
+  "when": "2026-12-24 14:32",
+  "why": "Goals drop once the helper rewards have faded at 40% of training, because goals alone are a rare signal.",
+  "prediction": "More goals per match and a win rate above 52%. Passing may drop a little, as moving the ball forward alone is rewarded for longer.",
+  "change": {
+   "fade_until": 0.8
+  },
+  "screen": {
+   "win": 0.4102,
+   "table": [
+    [
+     0.3835,
+     0.4685,
+     0.3785
+    ]
+   ],
+   "promising": false
+  },
+  "outcome": "rejected at the screen",
+  "training_seconds": 155
+ },
+ {
+  "attempt": 4,
+  "name": "a04",
+  "against": "gen1",
+  "when": "2026-12-24 14:36",
+  "why": "One of the three generation 1 players never kicks in on its left side, although it does on its right. Football is the same when flipped left to right, but each player has to discover both sides separately.",
+  "prediction": "Kick-ins work on both sides for every seed, and everything is learned about twice as fast, so it wins at least 55%. Little effect on passing.",
+  "change": {
+   "mirror": 1.0
+  },
+  "screen": {
+   "win": 0.4867,
+   "table": [
+    [
+     0.501,
+     0.5105,
+     0.4485
+    ]
+   ],
+   "promising": false
+  },
+  "outcome": "rejected at the screen",
+  "training_seconds": 186
+ },
+ {
+  "attempt": 5,
+  "name": "a05",
+  "against": "gen1",
+  "when": "2026-12-24 14:39",
+  "why": "Players settle on hard kicks and dribbling early and hardly try anything else, so they rarely experience a pass that pays off.",
+  "prediction": "More pass attempts and fewer kick-ins that run out of time. Win rate close to 50%, because curious players also make more random mistakes.",
+  "change": {
+   "entropy": 0.02
+  },
+  "screen": {
+   "win": 0.5218,
+   "table": [
+    [
+     0.4985,
+     0.5685,
+     0.4985
+    ]
+   ],
+   "promising": true
+  },
+  "full": {
+   "win": 0.6025,
+   "each_seed": [
+    0.5817,
+    0.68,
+    0.5458
+   ],
+   "table": [
+    [
+     0.5342,
+     0.58,
+     0.6308
+    ],
+    [
+     0.6433,
+     0.6233,
+     0.7733
+    ],
+    [
+     0.4908,
+     0.5608,
+     0.5858
+    ]
+   ],
+   "others": {
+    "scripted bot": {
+     "new": 0.9202,
+     "current": 0.9527
+    }
+   },
+   "accepted": false
+  },
+  "outcome": "rejected in the full test",
+  "training_seconds": 748
+ }
+]

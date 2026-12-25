@@ -1,0 +1,7 @@
+{
+  "why": "A pass pays off only when a goal follows, often more than 5 seconds later. With 0.99 per tenth of a second, a goal 10 seconds away counts for only 37%.",
+  "prediction": "Players value build-up more: more passes and attack-and-cover, and a win rate slightly above 50%.",
+  "change": {
+    "discount": 0.995
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "why": "One of the three generation 1 players never kicks in on its left side, although it does on its right. Football is the same when flipped left to right, but each player has to discover both sides separately.",
+  "prediction": "Kick-ins work on both sides for every seed, and everything is learned about twice as fast, so it wins at least 55%. Little effect on passing.",
+  "change": {
+    "mirror": 1.0
+  }
+}

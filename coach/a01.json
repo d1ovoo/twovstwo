@@ -1,0 +1,7 @@
+{
+  "why": "In the pilots each round of learning changed the players very little (drift about 0.002, where 0.01 is still safe), so matches are studied too lightly.",
+  "prediction": "Learns faster from the same matches and beats the current players at least 55% of the time. Little effect on passing.",
+  "change": {
+    "minibatches": 16
+  }
+}

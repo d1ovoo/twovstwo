@@ -1,0 +1,11 @@
+.venv/
+.warp_cache/
+__pycache__/
+.pytest_cache/
+runs/
+
+# Stays on this computer: working notes, settings, and videos made along the way
+.claude/
+PLAN.md
+progress/
+.vercel/

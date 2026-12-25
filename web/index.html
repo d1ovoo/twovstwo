@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>twovstwo: football AIs you can play against</title>
+<meta name="description" content="Neural networks that learned 2v2 football by playing each other. Play them in your browser and see how they learned.">
+<meta property="og:title" content="twovstwo">
+<meta property="og:description" content="Neural networks that learned 2v2 football by playing each other. Play them in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://twovstwo.vercel.app/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4f3ee">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#play"><img src="logo.svg" alt="" width="28" height="28">twovstwo</a>
+  <nav aria-label="Sections">
+    <a href="#ladder">Ladder</a>
+    <a href="#training">Training</a>
+    <a href="#duels">Duels</a>
+    <a href="#coach">Coach</a>
+    <a href="https://github.com/d1ovoo/twovstwo">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section id="play" class="play">
+    <svg class="lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <circle cx="640" cy="560" r="470"/><circle cx="1440" cy="0" r="230"/><path d="M0 330H1440"/>
+    </svg>
+    <h1>They taught themselves football.</h1>
+
+    <div class="stage" id="stage">
+      <div class="board">
+        <span class="side" id="sideA"></span>
+        <span class="middle"><output class="score" id="score" aria-live="polite">0 : 0</output></span>
+        <span class="side right" id="sideB"></span>
+      </div>
+      <div class="field" id="field">
+        <canvas id="pitch" tabindex="0" role="img" aria-label="Football pitch, seen from above"></canvas>
+        <p id="call" class="call" role="status"></p>
+        <div id="hint" class="hint" hidden></div>
+        <div id="result" class="result" role="dialog" aria-label="Result" hidden></div>
+      </div>
+      <div class="under">
+        <div class="time"><span id="clock">60</span><i id="timeline"></i></div>
+        <div class="tools" id="watchTools">
+          <button type="button" id="pause" class="small">Pause</button>
+          <div class="chips" id="speed" role="group" aria-label="Speed">
+            <button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button>
+          </div>
+        </div>
+        <div class="keys" id="keysBar"></div>
+        <button type="button" id="leave" class="small" hidden>Leave</button>
+      </div>
+      <div class="touch" id="touch" hidden>
+        <div class="stick" id="stick"><i></i></div>
+        <div class="buttons"><button type="button" data-kick="1">Soft</button><button type="button" data-kick="3">Quick</button><button type="button" data-kick="2">Hard</button></div>
+      </div>
+    </div>
+
+    <form id="setup" class="setup">
+      <fieldset class="modes" id="modes">
+        <legend class="unseen">Mode</legend>
+        <label><input type="radio" name="mode" value="solo" checked><span>Solo</span></label>
+        <label><input type="radio" name="mode" value="ranked"><span>Ranked</span></label>
+        <label><input type="radio" name="mode" value="coop"><span>Co-op</span></label>
+        <label><input type="radio" name="mode" value="versus"><span>Versus</span></label>
+        <label><input type="radio" name="mode" value="watch"><span>Watch</span></label>
+      </fieldset>
+      <div class="lineup" id="lineup"></div>
+      <div class="picker" id="picker" role="radiogroup" aria-label="AI"></div>
+      <div id="rank" class="rank" hidden></div>
+      <button type="submit" id="start" class="go">Play</button>
+      <div class="keys" id="keysSetup"></div>
+      <label class="rules">Rules <select id="rules"><option value="quick">Quick</option><option value="classic">Classic</option></select></label>
+    </form>
+
+    <div class="brain" id="brain">
+      <div class="head"><h2 id="brainName">Inside the network</h2><div class="chips" id="who" role="group" aria-label="Whose network"></div></div>
+      <canvas id="net" role="img" aria-label="Live activity of the network"></canvas>
+      <p id="noNet" class="quiet" hidden></p>
+    </div>
+    <div class="live" id="live"><h2>This match</h2><div id="liveRows"></div></div>
+  </section>
+
+  <section id="ladder"></section>
+  <section id="training"></section>
+  <section id="duels"></section>
+  <section id="coach"></section>
+</main>
+
+<footer>
+  <div class="parade" id="parade"></div>
+  <p><a href="https://github.com/d1ovoo/twovstwo">Code on GitHub</a></p>
+</footer>
+<div id="tip" class="tip" hidden></div>
+<noscript><p class="problem">This page runs the game and the networks in your browser, so it needs JavaScript.</p></noscript>
+</body>
+</html>

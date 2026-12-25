@@ -1,0 +1,7 @@
+{
+  "why": "Players settle on hard kicks and dribbling early and hardly try anything else, so they rarely experience a pass that pays off.",
+  "prediction": "More pass attempts and fewer kick-ins that run out of time. Win rate close to 50%, because curious players also make more random mistakes.",
+  "change": {
+    "entropy": 0.02
+  }
+}

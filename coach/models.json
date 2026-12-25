@@ -1,0 +1,191 @@
+[
+  {
+    "name": "Rhino",
+    "file": "runs/aims/seed{seed}/1000.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 22:56",
+    "note": "The end of the planned training, about 65 minutes more than Lion with the same rules: stronger, and it plays much the same",
+    "against": "Lion",
+    "won": 53,
+    "lost": 26
+  },
+  {
+    "name": "Lion",
+    "file": "runs/aims/seed{seed}/0945.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 21:49",
+    "note": "The same rules as Tiger with about 100 minutes more training: stronger, passes about 45% more and crowds the ball less",
+    "against": "Tiger",
+    "won": 62,
+    "lost": 20
+  },
+  {
+    "name": "Tiger",
+    "was": "Dribbler 8",
+    "file": "runs/aims/seed{seed}/0875.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 20:03",
+    "note": "The same rules as Cheetah with 35 minutes more training: stronger, and it kicks the ball out a little less. Wins 54% against Cheetah and loses 25%.",
+    "against": "Cheetah",
+    "won": 54,
+    "lost": 25
+  },
+  {
+    "name": "Cheetah",
+    "was": "Dribbler 7",
+    "file": "runs/aims/seed{seed}/0840.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 19:24",
+    "note": "Trained with the quick move every 5 seconds and uses it about 12 times a match, mostly without the ball. Wins 80% against Panther and loses 9%.",
+    "against": "Panther",
+    "won": 80,
+    "lost": 9
+  },
+  {
+    "name": "Panther",
+    "was": "Dribbler 6",
+    "file": "runs/passing/seed{seed}/0800.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 18:09",
+    "note": "Passes twice as often, crowds the ball far less, turns with the ball and kicks it out less. Wins 98% against Shark and loses 1%.",
+    "against": "Shark",
+    "won": 98,
+    "lost": 1
+  },
+  {
+    "name": "Shark",
+    "was": "Dribbler 5",
+    "file": "runs/turning/seed{seed}/0700.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 16:10",
+    "note": "Players need a moment to turn, so passing pays: passes almost twice as often and crowds the ball less. Wins 57% against Bear and loses 19%.",
+    "against": "Bear",
+    "won": 57,
+    "lost": 19
+  },
+  {
+    "name": "Bear",
+    "was": "Dribbler 4",
+    "file": "runs/dribbler/seed{seed}/0670.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 15:08",
+    "note": "Turns sharply out of tight spots, but both players still crowd the ball. Wins 71% against Viper and loses 10%.",
+    "against": "Viper",
+    "won": 71,
+    "lost": 10
+  },
+  {
+    "name": "Viper",
+    "was": "Dribbler 3",
+    "file": "runs/dribbler/seed{seed}/0620.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 14:06",
+    "note": "30 minutes with tackles that only poke the ball loose. Learned a slightly stronger quick move than the one here. Wins 74% against Lynx and loses 7%.",
+    "against": "Lynx",
+    "won": 74,
+    "lost": 7
+  },
+  {
+    "name": "Lynx",
+    "was": "Dribbler 2",
+    "file": "runs/quick/seed{seed}/0560.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 12:53",
+    "note": "45 minutes with the quick move. Wins 61% against Hawk and loses 14%.",
+    "against": "Hawk",
+    "won": 61,
+    "lost": 14
+  },
+  {
+    "name": "Hawk",
+    "was": "Dribbler 1",
+    "file": "runs/quick/seed{seed}/0530.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 12:22",
+    "note": "First with the quick move, after 15 minutes. Wins 61% against Wolf and loses 17%.",
+    "against": "Wolf",
+    "won": 61,
+    "lost": 17
+  },
+  {
+    "name": "Wolf",
+    "was": "All-rounder",
+    "file": "runs/stretch_varied/seed{seed}/0515.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "25 Dec, 00:00",
+    "note": "The champion, trained a little longer against more varied opponents. Shoots and passes, never dribbles.",
+    "against": "Fox",
+    "won": 32,
+    "lost": 41
+  },
+  {
+    "name": "Fox",
+    "was": "Champion",
+    "file": "runs/champion/seed{seed}/1000.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "24 Dec, 23:27",
+    "note": "8 hours of training under the original rules.",
+    "against": "Rabbit",
+    "won": 100,
+    "lost": 0
+  },
+  {
+    "name": "Rabbit",
+    "was": "Rookie",
+    "file": "runs/gen1/seed{seed}/1000.pt",
+    "seeds": [
+      11
+    ],
+    "when": "24 Dec",
+    "note": "Generation 1: about 11 minutes of training.",
+    "against": "Duck",
+    "won": 53,
+    "lost": 6
+  },
+  {
+    "name": "Duck",
+    "was": "Beginner",
+    "file": "runs/gen1/seed{seed}/0100.pt",
+    "seeds": [
+      11
+    ],
+    "when": "24 Dec",
+    "note": "Generation 1 after a tenth of its training."
+  }
+]

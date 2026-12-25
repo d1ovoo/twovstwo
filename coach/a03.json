@@ -1,0 +1,7 @@
+{
+  "why": "Goals drop once the helper rewards have faded at 40% of training, because goals alone are a rare signal.",
+  "prediction": "More goals per match and a win rate above 52%. Passing may drop a little, as moving the ball forward alone is rewarded for longer.",
+  "change": {
+    "fade_until": 0.8
+  }
+}

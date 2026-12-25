@@ -1,0 +1,6 @@
+{
+  "per_team": 2,
+  "matches": 2048,
+  "horizon": 32,
+  "decisions": 400000000
+}
