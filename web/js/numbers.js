@@ -1,4 +1,4 @@
-/** The sections below the match: ladder, training, duels and the coach. Everything comes from data/site.json. */
+/** The sections below the match: ladder, training and duels. Everything comes from data/site.json. */
 
 import { animal } from "./animals.js";
 import { $, calm, COLOURS, h, KINDS, noTip, s, tip, whole } from "./ui.js";
@@ -210,24 +210,4 @@ export function duels(data, watch) {
   $("duels").replaceChildren(h("h2", { class: "title" }, `${whole(played)} matches, everyone against everyone.`),
     h("div", { class: "duel" }, h("div", {}, grid, h("p", { class: "scale" }, "Loses", h("i"), "Wins", h("span", { class: "quiet" }, "A draw is half a win, in %"))), card));
   choose(names[0], names[1]);
-}
-
-// --- the coach's ideas -------------------------------------------------------------------------------------------------
-
-const IDEAS = { minibatches: "Study matches harder", discount: "Look further ahead", fade_until: "Help for longer", mirror: "Learn both sides at once", entropy: "Stay curious" };
-const NUMBER = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-
-export function coach(data) {
-  const tries = data.tries, good = tries.filter((t) => t.outcome === "accepted").length, scale = (v) => `${v * 100}%`, limit = 0.55;
-  $("coach").replaceChildren(
-    h("h2", { class: "title" }, `${NUMBER[tries.length] ?? tries.length} coaching ideas, ${good ? NUMBER[good].toLowerCase() : "none"} accepted.`),
-    h("div", { class: "passmark" }, h("span", {}, "Idea"), h("div", {}, h("span", { style: { left: scale(limit) } }, "55% wins to pass")), h("span", { style: { "text-align": "right" } }, "Outcome"), h("span")),
-    h("div", { class: "ideas" }, tries.map((t) => {
-      const won = t.full ?? t.screen;
-      return h("details", {}, h("summary", {}, h("span", {}, IDEAS[Object.keys(t.change)[0]] ?? Object.keys(t.change)[0]),
-        h("div", { class: "goalbar" }, h("i", { style: { width: scale(won) } }), h("u", { style: { left: scale(limit) } }), h("b", { style: { left: scale(won) } }, `${Math.round(100 * won)}%`)),
-        h("span", {}, t.outcome === "accepted" ? "Accepted" : t.full >= limit ? "Worse against Turtle" : "Too few wins")),
-        h("div", { class: "more" }, h("p", {}, h("b", {}, "Why"), t.why), h("p", {}, h("b", {}, "Expected"), t.expected),
-          t.bot && h("p", {}, h("b", {}, "Result"), `Won ${Math.round(100 * won)}% against the players of that time, but its wins against Turtle fell from ${one(100 * t.bot[0])}% to ${one(100 * t.bot[1])}%. A drop of 3 points was the limit.`)));
-    })));
 }

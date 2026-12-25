@@ -354,9 +354,6 @@ export class Arena {
     }
     pen.globalAlpha = 1;
 
-    const thought = !this.playing && m.thoughts[this.watched]?.moves;
-    if (thought) this.drawIntent(pos[this.watched], this.watched, thought);
-
     for (let k = 0; k < 4; k++) {
       const [x, y] = this.place(pos[k]), team = TEAM[k >> 1], own = m.humans.indexOf(k);
       pen.beginPath(); pen.arc(x, y, 0.5 * z, 0, 7); pen.fillStyle = team; pen.fill();
@@ -382,18 +379,5 @@ export class Arena {
     const [bx, by] = this.place(ball);
     pen.beginPath(); pen.arc(bx, by, 0.25 * z, 0, 7); pen.fillStyle = "#fff"; pen.fill(); pen.strokeStyle = INK; pen.lineWidth = Math.max(1.6, 0.09 * z); pen.stroke();
     pen.beginPath(); pen.arc(bx, by, 0.08 * z, 0, 7); pen.fillStyle = INK; pen.fill();
-  }
-
-  /** The chances the watched player gives each direction, as petals around him. */
-  drawIntent(at, k, odds) {
-    const { pen, scale: z } = this, [x, y] = this.place(at);
-    pen.fillStyle = TEAM[k >> 1];
-    for (let n = 1; n < 9; n++) {
-      if (odds[n] < 0.02) continue;
-      const a = -((n - 1) * Math.PI / 4 + (k > 1 ? Math.PI : 0)), far = (0.75 + 1.7 * odds[n]) * z;
-      pen.globalAlpha = 0.16 + 0.3 * odds[n];
-      pen.beginPath(); pen.arc(x, y, 0.75 * z, a - 0.36, a + 0.36); pen.arc(x, y, far, a + 0.36, a - 0.36, true); pen.fill();
-    }
-    pen.globalAlpha = 1;
   }
 }

@@ -1,7 +1,7 @@
 import { animal } from "./animals.js";
 import { Arena, TEAM } from "./arena.js";
 import { Brain } from "./brain.js";
-import { coach, duels, ladder, training } from "./numbers.js";
+import { duels, ladder, training } from "./numbers.js";
 import { Bot, Net } from "./players.js";
 import { keepMatch, loadMatches, rival, you } from "./rating.js";
 import { $, calm, COLOURS, h, whole } from "./ui.js";
@@ -223,7 +223,6 @@ function play(name) {
 const refresh = ladder(data, me, play);
 training(data, watch);
 duels(data, watch);
-coach(data);
 $("parade").append(...data.ais.map((ai) => h("button", { type: "button", "aria-label": `Watch ${ai.name}`, title: ai.name, style: { "--mark": COLOURS[ai.kind] }, onclick: () => watch(ai.name) }, animal(ai.name))));
 choices();
 begin("watch", { ...chosen }, "quick");

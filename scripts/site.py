@@ -98,14 +98,11 @@ def main() -> None:
     # 400 points of the log are enough for a line; each is the average around it.
     size = len(log) / 400
     curious = [round(sum(r[2] for r in log[int(n * size) : int((n + 1) * size)]) / len(log[int(n * size) : int((n + 1) * size)]), 3) for n in range(400)]
-    tries = [{"name": t["name"], "change": t["change"], "why": t["why"], "expected": t["prediction"], "outcome": t["outcome"],
-              "screen": t["screen"]["win"], **({"full": t["full"]["win"], "bot": [t["full"]["others"]["scripted bot"][k] for k in ("current", "new")]} if "full" in t else {})}
-             for t in json.loads((coach / "log.json").read_text(encoding="utf-8"))]  # fmt: skip
     data = {
         "code": code,
         "run": {"decisions": 24, "hours": round(log[-1][1] / 3600, 1), "updates": len(log), "matches": 4096, "networks": 2,
                 "weights": sum(w[0].numel() for w in Net.load(ROOT / models[0]["file"].format(seed=71)).weights), "versions": len(versions)},
-        "ais": ais, "games": games, "changes": [{"share": s, "what": w} for s, w in CHANGES], "curiosity": curious, "tries": tries,
+        "ais": ais, "games": games, "changes": [{"share": s, "what": w} for s, w in CHANGES], "curiosity": curious,
         "history": [{"share": round(v["share"], 4), "elo": v["elo"], **look([v])} for v in versions],
     }  # fmt: skip
     (WEB / "site.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
