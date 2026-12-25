@@ -119,6 +119,7 @@ kbd.down { background: var(--orange); border-color: var(--deep); }
 .playing .time { flex: none; width: 9rem; }
 .playing .keys { flex: 1; justify-content: center; }
 body:not(.playing) #keysBar { display: none; }
+.playing #pitch { outline: none; }
 .playing #leave { margin-left: auto; }
 
 .result { position: absolute; inset: 0; margin: auto; width: min(26rem, 92%); height: fit-content; max-height: 100%; overflow: auto; background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; padding: 1.3rem 1.4rem; display: grid; gap: 1rem; }
