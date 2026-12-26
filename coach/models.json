@@ -1,5 +1,18 @@
 [
   {
+    "name": "Griffin",
+    "file": "runs/long/seed{seed}/0803.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "26 Dec, 21:37",
+    "note": "Rhino's players with 5.4 billion more decisions under the same rules and a higher learning rate (4e-4 falling): about 230 Elo stronger",
+    "against": "Rhino",
+    "won": 74,
+    "lost": 12
+  },
+  {
     "name": "Rhino",
     "file": "runs/aims/seed{seed}/1000.pt",
     "seeds": [

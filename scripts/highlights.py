@@ -1,6 +1,6 @@
 """The best goals from many matches, as a video and a GIF.
 
-  python scripts/highlights.py OUT YELLOW [BLUE] [--matches 2000] [--clips 4] [--rules dribbling|original] [--device cuda:0]
+  python scripts/highlights.py OUT YELLOW [BLUE] [--matches 2000] [--clips 4] [--rules dribbling|original] [--device cuda:0] [--only yellow]
 
 YELLOW and BLUE are run folders, such as runs/quick (its newest players); without BLUE they play themselves. OUT has no ending.
 Each goal is judged by what the team did since it won the ball: passes, dribbles past an opponent and quick moves.
@@ -173,12 +173,15 @@ if __name__ == "__main__":
     ask.add_argument("--rules", choices=("dribbling", "original"), default="dribbling")
     ask.add_argument("--device", default="cuda:0")
     ask.add_argument("--seed", type=int, default=2025)
+    ask.add_argument("--only", choices=("yellow", "blue"), help="only goals of this team")
     a = ask.parse_args()
     game.PHYSICS.update(game.DRIBBLING if a.rules == "dribbling" else {})
     torch.manual_seed(a.seed)
     yellow = players(a.yellow, a.device)
     actions, goals = watch(yellow, players(a.blue, a.device) if a.blue else yellow, a.matches // 2, a.device, a.seed)
     print(f"{len(goals)} goals in {a.matches} matches; with 2 or more passes {sum(c['passes'] > 1 for c in goals)}, with a dribble {sum(c['dribbles'] > 0 for c in goals)}, with a quick move on the ball {sum(c['quick'] > 0 for c in goals)}, with any quick move {sum(c['moves'] > 0 for c in goals)}", flush=True)
+    if a.only:
+        goals = [c for c in goals if c["team"] == ("yellow", "blue").index(a.only)]
     picked = choose(goals, a.clips)
     for c in picked:
         print({k: c[k] for k in ("match", "begin", "end", "team", "passes", "dribbles", "quick", "moves")})

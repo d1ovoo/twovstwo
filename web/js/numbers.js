@@ -98,7 +98,8 @@ export function training(data, watch) {
     main.setAttribute("viewBox", `0 0 ${wide} ${high}`); main.setAttribute("height", high);
     const parts = [];
     for (let v = 0; v <= top; v += 1000) parts.push(s("line", { class: "hair", x1: left, x2: wide - right, y1: Y(v), y2: Y(v) }), s("text", { x: left - 8, y: Y(v) + 4, "text-anchor": "end" }, whole(v)));
-    for (let v = 0; v <= total; v += slim ? 12 : 6) parts.push(s("text", { x: X(v / total), y: high - 6, "text-anchor": v === total ? "end" : v ? "middle" : "start" }, v === total && !slim ? `${v} billion decisions` : `${v}`));
+    for (let v = 0; v < total - 2; v += slim ? 12 : 6) parts.push(s("text", { x: X(v / total), y: high - 6, "text-anchor": v ? "middle" : "start" }, `${v}`));
+    parts.push(s("text", { x: X(1), y: high - 6, "text-anchor": "end" }, slim ? `${total}` : `${total} billion decisions`));
     // The animals stand side by side above the line, each with a thread to the moment it was taken from. Where there is no room for all, the ones closest together make way.
     const size = 36, room = 40, shown = [...named];
     while (shown.length * room > wide - left) shown.splice(shown.reduce((best, a, n) => (n && a.share - shown[n - 1].share < shown[best].share - shown[best - 1].share ? n : best), 1) - 1, 1);

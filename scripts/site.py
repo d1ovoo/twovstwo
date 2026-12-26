@@ -23,11 +23,11 @@ from football.players import Bot, Net, newborn  # noqa: E402
 WEB, RUNS = ROOT / "web" / "data", ROOT / "runs"
 KEYS = {"goals": "goals_both", "shots": "shots_per_match", "passes": "passes_per_match", "accuracy": "pass_success", "assists": "assists_per_match",
         "crowding": "team_at_ball", "apart": "teammate_distance", "out": "over_side_line", "bursts": "quick_without_ball"}  # fmt: skip
-FINAL = ("aims",)  # folders whose players trained under the rules on the site
+FINAL = ("aims", "long")  # folders whose players trained under the rules on the site
 # What was changed on the way, as share of the coached run: scripts/history.py COACHED and PLAN.md.
 CHANGES = ((0.133, "Conceding counts half"), (0.359, "New places at kick-ins"), (0.5, "More varied opponents"), (0.515, "Quick move"), (0.56, "Hard first-time kicks"),
            (0.575, "Tackles only poke"), (0.675, "Slower turning"), (0.735, "Faster kicks"), (0.749, "Turning with the ball"), (0.772, "Balls out cost"),
-           (0.8, "Quick move every 5 s"))  # fmt: skip
+           (0.8, "Quick move every 5 s"), (1.0, "Faster learning"))  # fmt: skip
 
 
 def written(name: str, net: Net) -> dict:
@@ -63,6 +63,9 @@ def main() -> None:
     with (RUNS / "comparison" / "coached" / "log.csv").open(encoding="utf-8") as file:
         log = [(float(r["share_of_24_billion"]), float(r["seconds"]), float(r["entropy"])) for r in csv.DictReader(file)]
     hours = lambda share: round(min(log, key=lambda r: abs(r[0] - share))[1] / 3600, 2)  # noqa: E731
+    # Shares are of the first 24 billion until here; the site shows them of everything up to the newest version.
+    total = versions[-1]["share"]
+    log = [r for r in log if r[0] <= total]
     first = json.loads((RUNS / "gen1" / "run.json").read_text(encoding="utf-8"))["fixed"]["decisions"]
 
     ais = []
@@ -74,7 +77,7 @@ def main() -> None:
         ai = {"name": m["name"], "kind": "final" if file.parts[1] in FINAL else "earlier", "chance": 0.25 if long else 1.0,
               "nets": [written(f"{m['name'].lower()}-{n + 1}", net) for n, net in enumerate(nets)],
               "decisions": round((run["share"] * 24 if run else first / 1e9 * int(stage) / 1000), 3)}  # fmt: skip
-        ai |= {"share": run["share"], "hours": hours(run["share"])} if run else {}
+        ai |= {"share": round(run["share"] / total, 4), "hours": hours(run["share"])} if run else {}
         ai["style"] = look([run]) if run else measured(m["name"], nets[0])
         ais.append(ai)
     untrained = Net(newborn(1, "cpu", [1]))
@@ -100,10 +103,10 @@ def main() -> None:
     curious = [round(sum(r[2] for r in log[int(n * size) : int((n + 1) * size)]) / len(log[int(n * size) : int((n + 1) * size)]), 3) for n in range(400)]
     data = {
         "code": code,
-        "run": {"decisions": 24, "hours": round(log[-1][1] / 3600, 1), "updates": len(log), "matches": 4096, "networks": 2,
+        "run": {"decisions": round(24 * total, 1), "hours": round(log[-1][1] / 3600, 1), "updates": len(log), "matches": 4096, "networks": 2,
                 "weights": sum(w[0].numel() for w in Net.load(ROOT / models[0]["file"].format(seed=71)).weights), "versions": len(versions)},
-        "ais": ais, "games": games, "changes": [{"share": s, "what": w} for s, w in CHANGES], "curiosity": curious,
-        "history": [{"share": round(v["share"], 4), "elo": v["elo"], **look([v])} for v in versions],
+        "ais": ais, "games": games, "changes": [{"share": round(s / total, 4), "what": w} for s, w in CHANGES], "curiosity": curious,
+        "history": [{"share": round(v["share"] / total, 4), "elo": v["elo"], **look([v])} for v in versions],
     }  # fmt: skip
     (WEB / "site.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     for old in (WEB / "nets").glob("*.bin"):

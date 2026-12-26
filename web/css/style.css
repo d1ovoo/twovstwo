@@ -83,12 +83,12 @@ button.team[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0
 .team > span { display: grid; justify-items: center; gap: .25rem; min-width: 0; }
 .team .animal, .team .person { height: 2.1rem; width: 2.7rem; }
 .person { fill: var(--mark); }
-.picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
-.picker button { display: grid; justify-items: center; gap: .1rem; border: 0; background: var(--paper); padding: .45rem .1rem .35rem; font-size: .88rem; line-height: 1.15; }
+.picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.picker button { display: grid; justify-items: center; gap: .1rem; border: 0; box-shadow: 0 0 0 1px var(--rule); background: var(--paper); padding: .45rem .1rem .35rem; font-size: .88rem; line-height: 1.15; }
 .picker button small { color: var(--soft); font-size: .8rem; }
 .picker button .animal { width: 2.7rem; }
 .picker button:hover { background: var(--sheet); }
-.picker button[aria-checked="true"] { background: var(--tint); box-shadow: inset 0 -3px 0 var(--orange); }
+.picker button[aria-checked="true"] { background: var(--tint); box-shadow: 0 0 0 1px var(--rule), inset 0 -3px 0 var(--orange); }
 .picker button:focus-visible { outline-offset: -3px; }
 .go { background: var(--orange); border: 0; border-radius: 4px; padding: .8rem; font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; color: var(--text); }
 .go:hover { background: #ff7c2e; }

@@ -47,7 +47,7 @@ def test_every_step_is_the_same(rules: str, who: str, tmp_path: Path) -> None:
     torch.manual_seed(3)
     matches, pieces = 6, 5
     game = Game(matches, 2, "cpu", seed=8, physics=DRIBBLING if rules == "quick" else {})
-    minds = {"trained": stored("rhino-1", *shape("rhino-1")).sharp(), "bot": Bot()}
+    minds = {"trained": stored("griffin-1", *shape("griffin-1")).sharp(), "bot": Bot()}
     rows, acts = [flat(game)], []
     for _ in range(MATCH):
         if who == "random":
@@ -73,7 +73,7 @@ def test_every_step_is_the_same(rules: str, who: str, tmp_path: Path) -> None:
         assert found["restarts"] > 20 and found["goals"] > 5  # otherwise the restarts were not really tested
 
 
-@pytest.mark.parametrize("name", ["rhino-1", "panther-2", "fox-1", "rabbit-1", "snail-1", "bot"])
+@pytest.mark.parametrize("name", ["griffin-1", "griffin-2", "rhino-1", "panther-2", "fox-1", "rabbit-1", "snail-1", "bot"])
 def test_players_decide_the_same(name: str, tmp_path: Path) -> None:
     torch.manual_seed(4)
     game = Game(400, 2, "cpu", seed=5, physics=DRIBBLING)
