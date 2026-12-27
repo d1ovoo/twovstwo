@@ -1,261 +1,386 @@
-const R = Math.SQRT1_2;
-const D = [[0, 0], [1, 0], [R, R], [0, 1], [-R, R], [-1, 0], [-R, -R], [0, -1], [R, -R]];
+const DG = Math.SQRT1_2;
+const DIRS = [[0, 0], [1, 0], [DG, DG], [0, 1], [-DG, DG], [-1, 0], [-DG, -DG], [0, -1], [DG, -DG]];
 const hyp = (a, b) => Math.sqrt(a * a + b * b);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const dist = (a, b) => hyp(a.x - b.x, a.y - b.y);
 
-// How good it is to have the ball at this place (attacking right)
-function val(x, y) {
-  return Math.min(0.65, Math.exp(-hyp(15 - x, y * 1.3) / 10));
+// ball position after t seconds of free rolling
+function ballAt(b, t) {
+  const k = (1 - Math.exp(-0.6 * t)) / 0.6;
+  return { x: b.x + b.vx * k, y: b.y + b.vy * k };
 }
-// How bad it is if the opponents have it there
-function loss(x, y) {
-  return val(-x, y);
+
+// how far inside (positive) a player's reachable disc a point is at time t
+function slack(p, t, x, y, r) {
+  const k = (1 - Math.exp(-3 * t)) / 3;
+  return 6 * (t - k) + r - hyp(x - p.x - p.vx * k, y - p.y - p.vy * k);
 }
-// Signed gap between a point and what a player can reach in time t
-function gap(p, x, y, t, r) {
-  if (t < 0) t = 0;
-  const c = (1 - Math.exp(-3 * t)) / 3;
-  return hyp(x - p.x - p.vx * c, y - p.y - p.vy * c) - 6 * (t - c) - r;
+
+function intercept(p, b, r) {
+  let bs = -1e9, bt = 0, bx = b.x, by = b.y;
+  for (let t = 0; t <= 4.001; t += 0.1) {
+    const q = ballAt(b, t);
+    if (t > 0 && (Math.abs(q.x) > 15.2 || Math.abs(q.y) > 10.2)) break;
+    const sl = slack(p, t, q.x, q.y, r);
+    if (sl >= 0) return { t: t, x: q.x, y: q.y, ok: true };
+    if (sl > bs) { bs = sl; bt = t; bx = q.x; by = q.y; }
+  }
+  return { t: bt - bs / 6 + 0.5, x: bx, y: by, ok: false };
 }
-function dirTo(dx, dy) {
-  let best = 0, bv = -Infinity;
-  if (hyp(dx, dy) < 1e-6) return 0;
+
+function segInfo(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const l2 = dx * dx + dy * dy || 1e-9;
+  const u = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1);
+  return { d: hyp(px - ax - u * dx, py - ay - u * dy), u: u, len: Math.sqrt(l2) };
+}
+
+// scoring danger of having the ball at x,y while attacking the goal at 15*sg
+function threat(x, y, defs, sg) {
+  const gx = 15 * sg;
+  const d = hyp(gx - x, 1.2 * y);
+  let n = 0;
+  for (const p of defs) {
+    const i = segInfo(p.x, p.y, x, y, gx, 0);
+    if (i.u > 0.03 && i.d < 2.2) n++;
+  }
+  return 0.75 * Math.exp(-d / 9) * (n === 0 ? 1.5 : n === 1 ? 1 : 0.85);
+}
+
+function goTo(me, tx, ty, run) {
+  const dx = tx - me.x, dy = ty - me.y, L = hyp(dx, dy);
+  if (L < 0.12 && !run) return 0;
+  const sp = run ? 6 : Math.min(6, 2.5 * L);
+  const wx = L > 1e-6 ? (dx / L) * sp : 0, wy = L > 1e-6 ? (dy / L) * sp : 0;
+  let best = 0, bv = 1e9;
+  for (let m = 0; m < 9; m++) {
+    const ex = 0.74 * me.vx + 0.26 * 6 * DIRS[m][0] - wx;
+    const ey = 0.74 * me.vy + 0.26 * 6 * DIRS[m][1] - wy;
+    const e = ex * ex + ey * ey;
+    if (e < bv - 1e-9) { bv = e; best = m; }
+  }
+  return best;
+}
+
+function nearestDir(dx, dy) {
+  const L = hyp(dx, dy) || 1e-9;
+  let m = 1, c = -2;
   for (let i = 1; i < 9; i++) {
-    const v = dx * D[i][0] + dy * D[i][1];
-    if (v > bv) { bv = v; best = i; }
+    const q = (DIRS[i][0] * dx + DIRS[i][1] * dy) / L;
+    if (q > c) { c = q; m = i; }
   }
-  return best;
+  return { m: m, c: c };
 }
-function moveTo(p, x, y) {
-  const dx = x - p.x - p.vx / 3, dy = y - p.y - p.vy / 3;
-  if (hyp(dx, dy) < 0.25) return 0;
-  return dirTo(dx, dy);
-}
-// Earliest meeting with the rolling ball, or the closest chance
-function intercept(p, b) {
-  let best = null;
-  for (let t = 0; t <= 4; t += 0.05) {
-    const k = (1 - Math.exp(-0.6 * t)) / 0.6;
-    const x = b.x + b.vx * k, y = b.y + b.vy * k;
-    if (t > 0 && (Math.abs(x) > 15 || Math.abs(y) > 10)) break;
-    const g = gap(p, x, y, t, 0.6);
-    if (!best || g < best.g) best = { t: t, x: x, y: y, g: g };
-    if (g <= 0) return { t: t, x: x, y: y, g: 0 };
-  }
-  best.t = 4 + best.g;
-  return best;
-}
-// Expected value of a ball released with this velocity
-function evalBall(s, vx, vy, meOk, mateOk, noGoal) {
-  const b = s.ball;
-  let minM = 9, lx = b.x, ly = b.y, best = -Infinity;
+
+function simKick(b, vx, vy, me, mate, foes, selfOk, canGoal) {
+  const k = { x: b.x, y: b.y, vx: vx, vy: vy };
+  const ours = [me, mate];
+  let tM = 99, lM = null, tF = 99, lF = null, minM = 9, exit = null, goal = false, own = false;
   let px = b.x, py = b.y;
-  const mix = (v) => {
-    const q = 1 / (1 + Math.exp(-3 * (minM - 0.1)));
-    return q * v - (1 - q) * loss(lx, ly);
-  };
-  for (let t = 0.05; t <= 3; t += 0.05) {
-    const e = Math.exp(-0.6 * t), k = (1 - e) / 0.6;
-    const x = b.x + vx * k, y = b.y + vy * k;
-    if (Math.abs(x) > 15) {
-      const gx = x > 0 ? 15 : -15;
-      const f = (gx - px) / ((x - px) || 1e-9);
-      const gy = py + (y - py) * f;
-      if (x < 0 && Math.abs(gy) < 3.2) return -1;
-      if (x > 0 && Math.abs(gy) < 2.8 && !noGoal) return Math.max(best, mix(1));
-      return Math.max(best, mix(-0.7 * loss(gx, gy)));
+  for (let t = 0.05; t < 3.5; t += 0.05) {
+    const q = ballAt(k, t);
+    if (Math.abs(q.x) > 15) {
+      const gx = q.x > 0 ? 15 : -15;
+      const f = (gx - px) / ((q.x - px) || 1e-9);
+      const yc = py + (q.y - py) * f;
+      if (gx > 0 && Math.abs(yc) < 2.75) goal = true;
+      if (gx < 0 && Math.abs(yc) < 3.3) own = true;
+      exit = { x: gx, y: clamp(yc, -10, 10) };
+      break;
     }
-    if (Math.abs(y) > 10) return Math.max(best, mix(-0.7 * loss(x, y)));
-    for (const f of s.foes) {
-      const extra = f.wait <= 0 ? Math.min(0.3, t) : 0;
-      const m = gap(f, x, y, t - 0.1, 0.7) - extra;
-      if (m < minM) { minM = m; lx = x; ly = y; }
+    if (Math.abs(q.y) > 10) { exit = { x: q.x, y: q.y > 0 ? 10 : -10 }; break; }
+    for (const p of foes) {
+      const ahead = (p.x - b.x) * vx + (p.y - b.y) * vy > 0;
+      if (!ahead && t < 0.149) continue;
+      const sl = slack(p, t, q.x, q.y, 0.75);
+      if (-sl < minM) minM = -sl;
+      if (sl > -0.1 && tF > 90) { tF = t; lF = q; }
     }
-    const sp = hyp(vx, vy) * e;
-    const c = sp > 10 ? 0.85 : 1;
-    if (mateOk && gap(s.mate, x, y, t - 0.15, 0.6) <= 0) best = Math.max(best, mix(val(x, y) * c));
-    if (meOk && t > 0.5 && gap(s.me, x, y, t - 0.1, 0.5) <= 0) best = Math.max(best, mix(val(x, y) * c * 0.9));
-    px = x; py = y;
+    if (tM > 90) {
+      if (t > 0.12 && slack(mate, t - 0.1, q.x, q.y, 0.6) > 0) { tM = t; lM = q; }
+      else if (selfOk && t > 0.5 && slack(me, t - 0.1, q.x, q.y, 0.5) > 0) { tM = t; lM = q; }
+    }
+    px = q.x; py = q.y;
   }
-  return best > -Infinity ? best : mix(-0.5 * loss(px, py));
+  if (own) return { v: -1, p: 0, shot: false };
+  let v, P = 0;
+  if (tM > 90 && tF > 90) {
+    const e = exit || { x: px, y: py };
+    v = -0.7 * threat(e.x, e.y, ours, -1);
+  } else {
+    if (tM > 90) P = 0.04;
+    else if (tF > 90) P = 0.95;
+    else P = clamp(0.5 + (tF - tM) * 1.4, 0.04, 0.95);
+    const a = lM || lF, c = lF || lM;
+    v = P * 0.95 * threat(a.x, a.y, foes, 1) - (1 - P) * threat(c.x, c.y, ours, -1);
+  }
+  if (goal && canGoal) {
+    const S = 0.97 / (1 + Math.exp(-4 * minM));
+    const sv = S - (1 - S) * 0.05;
+    if (sv > v) return { v: sv, p: S, shot: true };
+  }
+  return { v: v, p: P, shot: false };
 }
-function bestKick(s, powers, meOk, mateOk, noGoal) {
+
+function bestKick(s, selfOk, canGoal) {
   const me = s.me, b = s.ball;
   let ux = b.x - me.x, uy = b.y - me.y;
-  const l = hyp(ux, uy) || 1e-6;
-  ux /= l; uy /= l;
-  let best = { v: -Infinity, move: 0, kick: 1 };
-  for (let i = 0; i < 9; i++) {
-    let x = ux + 1.5 * D[i][0], y = uy + 1.5 * D[i][1];
-    const n = hyp(x, y);
-    if (n < 0.05) continue;
-    x /= n; y /= n;
-    if (x * ux + y * uy < 0.02) continue;
-    for (const p of powers) {
-      const v = evalBall(s, x * p[1] + 0.3 * me.vx, y * p[1] + 0.3 * me.vy, meOk, mateOk, noGoal);
-      if (v > best.v) best = { v: v, move: i, kick: p[0] };
+  const L = hyp(ux, uy);
+  if (L < 1e-4) { ux = 1; uy = 0; } else { ux /= L; uy /= L; }
+  let best = null;
+  for (let m = 0; m < 9; m++) {
+    let dx = ux + 1.5 * DIRS[m][0], dy = uy + 1.5 * DIRS[m][1];
+    if (dx * ux + dy * uy < 0.1) continue;
+    const l = hyp(dx, dy) || 1;
+    dx /= l; dy /= l;
+    for (let k = 1; k <= 2; k++) {
+      const sp = k === 1 ? 13 : 18;
+      const r = simKick(b, dx * sp + 0.3 * me.vx, dy * sp + 0.3 * me.vy, me, s.mate, s.foes, selfOk, canGoal);
+      if (!best || r.v > best.v) best = { v: r.v, p: r.p, shot: r.shot, move: m, kick: k };
     }
   }
   return best;
 }
-const POWERS = [[1, 13], [2, 18]];
 
-export default function play(s, memory) {
-  const m = memory, me = s.me, mate = s.mate, b = s.ball, foes = s.foes;
-  if (m.t === undefined) { m.t = 0; m.ready = 0; m.taker = 0; m.takerT = 0; m.rs = 0; }
-  m.t += 0.1;
-
-  const dist = (p) => hyp(p.x - b.x, p.y - b.y);
-  const dMe = dist(me), dMate = dist(mate);
-  const dF = Math.min(dist(foes[0]), dist(foes[1]));
-  const bs = hyp(b.vx, b.vy);
-  const isTaker = (p) => bs < 0.03 && hyp(p.vx, p.vy) < 0.03 && Math.abs(dist(p) - 0.75) < 0.03;
-
-  // Restarts: remember who took it, since the taker may not touch it twice
-  const myRestart = isTaker(me) && dF > 4;
-  const mateRestart = !myRestart && isTaker(mate) && dF > 4;
-  const foeRestart = !myRestart && !mateRestart && dMe > 4 && dMate > 4 &&
-    (isTaker(foes[0]) || isTaker(foes[1]));
-  if (myRestart) { m.taker = 1; m.takerT = m.t; }
-  else if (mateRestart) { m.taker = 2; m.takerT = m.t; }
-  else if (m.taker) {
-    const other = m.taker === 1 ? dMate : dMe;
-    if (other < 0.9 || dF < 0.9 || m.t - m.takerT > 4) m.taker = 0;
+function bestDribble(s) {
+  const me = s.me, T = 0.6, k = (1 - Math.exp(-3 * T)) / 3;
+  const ours = [me, s.mate];
+  let best = { v: -9, move: 1 };
+  for (let m = 1; m < 9; m++) {
+    const x = me.x + me.vx * k + DIRS[m][0] * 4.2 * (T - k);
+    const y = me.y + me.vy * k + DIRS[m][1] * 4.2 * (T - k);
+    let P = 0.97;
+    for (const f of s.foes) {
+      const sl = -slack(f, T, x, y, 0.9);
+      P = Math.min(P, clamp(0.55 + 0.35 * sl, 0.08, 0.97));
+    }
+    if (Math.abs(y) > 9.2 || x > 14.2 || x < -14.3) P = Math.min(P, 0.05);
+    const v = P * threat(x, y, s.foes, 1) - (1 - P) * threat(x, y, ours, -1);
+    if (v > best.v) best = { v: v, move: m };
   }
-  const meOk = m.taker !== 1, mateOk = m.taker !== 2;
+  return best;
+}
+
+function supportSpot(s, from, lead) {
+  const me = s.me;
+  let bx = me.x, by = me.y, bv = -1e9;
+  for (let ox = -5; ox <= 11; ox += 2) {
+    const x = clamp(from.x + ox, -12, 12.5);
+    for (let y = -8; y <= 8; y += 2) {
+      let lane = 1.5, space = 5;
+      for (const f of s.foes) {
+        const i = segInfo(f.x, f.y, from.x, from.y, x, y);
+        lane = Math.min(lane, i.d - 0.8 - 0.2 * i.u * i.len);
+        space = Math.min(space, hyp(f.x - x, f.y - y));
+      }
+      lane = Math.max(lane, -2);
+      const db = hyp(x - from.x, y - from.y);
+      let v = 3 * threat(x, y, s.foes, 1) + 0.3 * lane + 0.1 * space - 0.05 * hyp(x - me.x, y - me.y);
+      if (db < 4.5) v -= 0.3 * (4.5 - db);
+      if (db > 12) v -= 0.1 * (db - 12);
+      if (lead > 0) v -= 0.04 * Math.max(0, x - 3);
+      if (v > bv) { bv = v; bx = x; by = y; }
+    }
+  }
+  return { x: bx, y: by };
+}
+
+function guardSpot(s, b) {
+  const dx = b.x + 15, dy = b.y, D = hyp(dx, dy) || 1;
+  const r = clamp(0.42 * D, 1.3, 6);
+  let x = -15 + (dx / D) * r, y = (dy / D) * r;
+  const f = dist(s.foes[0], s.ball) > dist(s.foes[1], s.ball) ? s.foes[0] : s.foes[1];
+  if (f.x < 3) {
+    const ex = f.x + 15, E = hyp(ex, f.y) || 1, q = Math.min(r, 0.5 * E);
+    x += 0.2 * (-15 + (ex / E) * q - x);
+    y += 0.2 * ((f.y / E) * q - y);
+  }
+  return { x: Math.max(x, -14.4), y: y };
+}
+
+function isTaker(p, b) {
+  return hyp(p.vx, p.vy) < 0.05 && hyp(b.vx, b.vy) < 0.05 && Math.abs(dist(p, b) - 0.75) < 0.04;
+}
+
+// where a free ball crosses the goal line at 15*sg, or null
+function goalLineY(b, sg) {
+  if (b.vx * sg < 1) return null;
+  const need = ((15 * sg - b.x) / b.vx) * 0.6;
+  if (need >= 1 || need < 0) return null;
+  return b.y + (b.vy * need) / 0.6;
+}
+
+function think(s, mem) {
+  const me = s.me, mate = s.mate, foes = s.foes, b = s.ball;
+  if (mem.tick === undefined) {
+    mem.tick = 0; mem.lock = -99; mem.lead = 0; mem.lx = 0; mem.rs = 0;
+    mem.nt = null; mem.ntEnd = 0; mem.still = 0; mem.ch = null;
+  }
+  mem.tick++;
+  const now = mem.tick;
+  const bs = hyp(b.vx, b.vy);
+
+  // goals: the ball jumps back to the middle
+  if (hyp(b.x, b.y) < 0.3 && bs < 0.1 && Math.abs(mem.lx) > 11) {
+    mem.lead += mem.lx > 0 ? 1 : -1;
+    mem.nt = null; mem.ch = null;
+  }
+  mem.lx = b.x;
+
+  const dMe = dist(me, b), dMate = dist(mate, b);
+  const dF = Math.min(dist(foes[0], b), dist(foes[1], b));
+
+  // restarts
+  if (mem.nt) {
+    const other = mem.nt === 'me' ? dMate : dMe;
+    if (other < 1 || dF < 1 || now > mem.ntEnd) mem.nt = null;
+  }
+  const myRestart = isTaker(me, b);
+  const mateRestart = !myRestart && isTaker(mate, b);
+  const foeRestart = !myRestart && !mateRestart && (isTaker(foes[0], b) || isTaker(foes[1], b));
+  if (myRestart) { mem.nt = 'me'; mem.ntEnd = now + 30; }
+  else if (mateRestart) { mem.nt = 'mate'; mem.ntEnd = now + 30; }
 
   if (myRestart) {
-    m.rs += 0.1;
-    const k = bestKick(s, POWERS, false, true, Math.abs(b.y) > 9.5 && Math.abs(b.x) < 14);
-    if (m.rs > 0.4 && (k.v > 0.35 - 0.15 * m.rs || m.rs > 2.7)) {
-      m.ready = m.t + 0.5;
+    mem.rs++;
+    const k = bestKick(s, false, Math.abs(b.y) < 9);
+    if (k && ((mem.rs >= 7 && k.p > 0.75 && k.v > 0.03) || mem.rs >= 26)) {
+      mem.lock = now + 5;
       return { move: k.move, kick: k.kick };
     }
     return { move: 0, kick: 0 };
   }
-  m.rs = 0;
+  mem.rs = 0;
 
-  const canKick = m.t >= m.ready - 0.01;
-  const act = (move, kick) => {
-    if (kick) m.ready = m.t + 0.5;
-    return { move: move, kick: kick };
-  };
+  // timing of everybody to the ball
+  const iMe = intercept(me, b, 0.6), iMate = intercept(mate, b, 0.6);
+  const tFoe = Math.min(intercept(foes[0], b, 0.6).t, intercept(foes[1], b, 0.6).t);
 
-  // Who goes to the ball?
-  const iMe = intercept(me, b), iMate = intercept(mate, b);
-  const foeT = Math.min(intercept(foes[0], b).t, intercept(foes[1], b).t);
-  const foeHas = dF < 0.95 && dF < dMe && dF < dMate;
-  const cost = (p, it, d, ok) =>
-    it.t + 0.02 * d + (ok ? 0 : 50) + (foeHas && p.x > b.x + 0.5 ? 0.3 : 0);
-  const cMe = cost(me, iMe, dMe, meOk), cMate = cost(mate, iMate, dMate, mateOk);
-  let chaser = cMe < cMate || (cMe === cMate && (me.x < mate.x || (me.x === mate.x && me.y < mate.y)));
-  if (meOk && dMe < 0.9 && dMe < dMate) chaser = true;
-  else if (mateOk && dMate < 0.9 && dMate < dMe) chaser = false;
-  if (mateRestart) chaser = false;
-
-  // Is the ball rolling into our goal?
-  let danger = false;
-  if (b.vx < -3) {
-    const k = (-15 - b.x) / b.vx;
-    if (k < 1 / 0.6 && Math.abs(b.y + b.vy * k) < 3.4) danger = true;
+  let chaser;
+  if (mem.nt === 'me') chaser = false;
+  else if (mem.nt === 'mate') chaser = true;
+  else {
+    const a = iMe.t + 0.02 * dMe, c = iMate.t + 0.02 * dMate;
+    if (mem.ch === true) chaser = a - 0.1 <= c;
+    else if (mem.ch === false) chaser = a < c - 0.1;
+    else chaser = a !== c ? a < c : me.y > mate.y;
   }
+  mem.ch = chaser;
 
-  // On the ball
-  if (meOk && dMe < 0.89 && (dMe <= dMate || dMate > 0.9 || danger)) {
-    const foeNearer = dF < 0.9 && dF < dMe;
-    if (foeNearer) {
-      if (canKick) {
-        const k = bestKick(s, [[1, 3]], true, mateOk, false);
-        if (k.v > -0.95) return act(k.move, 1);
-      }
-      return { move: moveTo(me, b.x + b.vx * 0.15 - 0.2, b.y + b.vy * 0.15), kick: 0 };
-    }
-    const f = clamp((dF - 0.8) / 2.5, 0.15, 1);
-    let hold = f * val(Math.min(14, b.x + 1.5), b.y * 0.9) - (1 - f) * loss(b.x, b.y);
-    if (bs > 6.5) hold = evalBall(s, b.vx, b.vy, true, mateOk, false);
-    const k = bestKick(s, POWERS, true, mateOk, false);
-    if (canKick && k.v > hold + 0.02) return act(k.move, k.kick);
-
-    // Dribble
-    let bm = 1, bv = -Infinity, open = 0;
-    for (let i = 1; i < 9; i++) {
-      const x = b.x + D[i][0] * 2, y = b.y + D[i][1] * 2;
-      let v = -hyp(15 - x, y) / 10, near = 99;
-      for (const o of foes) {
-        const d = hyp(x - o.x - o.vx * 0.25, y - o.y - o.vy * 0.25);
-        near = Math.min(near, d);
-        v -= 0.6 * Math.exp(-d * d / 4);
-      }
-      if (Math.abs(y) > 9) v -= 0.5;
-      if (Math.abs(x) > 14) v -= 0.5;
-      v += 0.01 * (me.vx * D[i][0] + me.vy * D[i][1]);
-      if (v > bv) { bv = v; bm = i; open = near; }
-    }
-    const along = me.vx * D[bm][0] + me.vy * D[bm][1];
-    if (me.wait <= 0 && dF < 2 && open > 1.6 && along < 2 && k.v < 0.1) return act(bm, 3);
-    return { move: bm, kick: 0 };
-  }
-
-  // Our own shot is on its way in: keep out of it
-  if (bs > 6 && b.vx > 0 && evalBall(s, b.vx, b.vy, false, false, false) > 0.7) {
-    return { move: 0, kick: 0 };
-  }
-
-  if (foeRestart && chaser) {
-    // Mark the opponent who is not taking the restart
-    const o = isTaker(foes[0]) ? foes[1] : foes[0];
-    const dx = -15 - o.x, dy = -o.y, l = hyp(dx, dy) || 1;
-    return { move: moveTo(me, o.x + dx / l * 1.2, o.y + dy / l * 1.2), kick: 0 };
-  }
-
-  if (meOk && (chaser || danger)) {
-    let tx = iMe.x, ty = iMe.y;
-    if (foeHas && !danger) {
-      const dx = -15 - tx, dy = -ty, l = hyp(dx, dy) || 1;
-      tx += dx / l * 0.4; ty += dy / l * 0.4;
-    }
-    const c = (1 - Math.exp(-3 * Math.min(iMe.t, 4))) / 3;
-    let dx = tx - me.x - me.vx * c, dy = ty - me.y - me.vy * c;
-    if (hyp(dx, dy) < 0.15) { dx = b.x - me.x; dy = b.y - me.y; }
-    const mv = dirTo(dx, dy);
-    const along = me.vx * D[mv][0] + me.vy * D[mv][1];
-    if (me.wait <= 0 && mv) {
-      if (danger && iMe.g > 0 && along < 5) return act(mv, 3);
-      if (foeHas && dMe > 1.3 && dMe < 2.6 && along < 3) return act(mv, 3);
-    }
-    return { move: mv, kick: 0 };
-  }
-
-  // Off the ball
-  const ourT = Math.min(meOk ? iMe.t : 99, mateOk ? iMate.t : 99);
-  const ours = mateRestart || (!foeHas && !foeRestart &&
-    ((dMate < 0.9 && dMate < dF) || ourT < foeT - 0.1));
-  if (ours) {
-    let best = -Infinity, tx = me.x, ty = me.y;
-    for (let ox = -4; ox <= 8; ox += 2) {
-      const x = clamp(b.x + ox, -11, 10.5);
-      for (let y = -7; y <= 7; y += 2) {
-        const sx = x - b.x, sy = y - b.y, L = sx * sx + sy * sy || 1e-6;
-        let open = 9;
-        for (const o of foes) {
-          const u = clamp(((o.x - b.x) * sx + (o.y - b.y) * sy) / L, 0, 1);
-          open = Math.min(open, hyp(o.x - b.x - sx * u, o.y - b.y - sy * u));
+  // on the ball
+  const mateHas = dMate < 0.9 && dMate < dMe;
+  if (dMe < 0.89 && !mateHas && mem.nt !== 'me') {
+    const canKick = now >= mem.lock;
+    if (dF < 0.9 && dF < dMe) {
+      // an opponent is nearer: fight for the ball, poke it away near our goal
+      if (canKick && b.x < -8) {
+        const away = nearestDir(b.x + 15, b.y * 1.5);
+        const ux = b.x - me.x + 1.5 * DIRS[away.m][0] * dMe;
+        if (ux > 0) {
+          mem.lock = now + 5;
+          return { move: away.m, kick: 2 };
         }
-        let v = val(x, y) * Math.min(1, open / 2.5) - 0.012 * hyp(x - me.x, y - me.y);
-        if (L < 16) v -= 0.1;
-        if (v > best) { best = v; tx = x; ty = y; }
+      }
+      const gx = -15 - b.x, gy = -b.y, g = hyp(gx, gy) || 1;
+      return { move: goTo(me, b.x + (gx / g) * 0.25 + b.vx * 0.1, b.y + (gy / g) * 0.25 + b.vy * 0.1, true), kick: 0 };
+    }
+    const dr = bestDribble(s);
+    mem.still = hyp(me.vx, me.vy) < 0.3 ? mem.still + 1 : 0;
+    if (canKick) {
+      const k = bestKick(s, true, true);
+      if (k && (k.v > dr.v + 0.02 || mem.still > 15)) {
+        mem.lock = now + 5;
+        mem.still = 0;
+        return { move: k.move, kick: k.kick };
       }
     }
-    return { move: moveTo(me, tx, ty), kick: 0 };
+    return { move: dr.move, kick: 0 };
+  }
+  mem.still = 0;
+
+  // our own shot is on its way in: keep out of its path
+  const loose = dF > 0.9 && dMate > 0.9;
+  const yGoal = goalLineY(b, 1);
+  if (loose && yGoal !== null && Math.abs(yGoal) < 2.8 && b.vx > 6) {
+    let clear = true;
+    for (let t = 0.05; t < 2.5 && clear; t += 0.05) {
+      const q = ballAt(b, t);
+      if (q.x > 15) break;
+      for (const f of foes) if (slack(f, t, q.x, q.y, 0.75) > 0.3) clear = false;
+    }
+    if (clear) {
+      const i = segInfo(me.x, me.y, b.x, b.y, 15, yGoal);
+      if (i.d < 1.5) {
+        const nx = -(yGoal - b.y), ny = 15 - b.x, n = hyp(nx, ny) || 1;
+        const side = (me.x - b.x) * nx + (me.y - b.y) * ny >= 0 ? 1 : -1;
+        return { move: goTo(me, me.x + (side * nx / n) * 2, me.y + (side * ny / n) * 2, true), kick: 0 };
+      }
+      if (chaser) return { move: goTo(me, 9, yGoal > 0 ? -2 : 2, false), kick: 0 };
+    }
   }
 
-  // Cover the goal on the line from the ball, leaning to the free opponent
-  const px = b.x + b.vx * 0.2, py = b.y + b.vy * 0.2;
-  const dx = px + 15, dy = py, l = hyp(dx, dy) || 1;
-  const out = clamp(0.4 * l, 1.3, 9);
-  let tx = -15 + dx / l * out, ty = dy / l * out;
-  const free = foes[1];
-  if (free.x < 0) ty += clamp((free.y - ty) * 0.12, -0.6, 0.6);
-  tx = Math.max(tx, -14.4);
-  return { move: moveTo(me, tx, ty), kick: 0 };
+  // opponents' restart: one marks the receiver, the other guards the goal
+  if (foeRestart) {
+    if (chaser) {
+      const f = dist(foes[0], b) > dist(foes[1], b) ? foes[0] : foes[1];
+      const dx = b.x - f.x, dy = b.y - f.y, l = hyp(dx, dy) || 1;
+      let tx = f.x + (dx / l) * 1.3 - 0.4, ty = f.y + (dy / l) * 1.3;
+      const ex = tx - b.x, ey = ty - b.y, e = hyp(ex, ey) || 1;
+      if (e < 5.3) { tx = b.x + (ex / e) * 5.3; ty = b.y + (ey / e) * 5.3; }
+      return { move: goTo(me, clamp(tx, -14, 14), clamp(ty, -9, 9), false), kick: 0 };
+    }
+    const g = guardSpot(s, b);
+    return { move: goTo(me, g.x, g.y, false), kick: 0 };
+  }
+
+  // a shot at our goal: whoever can reach it goes for it
+  const yOwn = goalLineY(b, -1);
+  const danger = yOwn !== null && Math.abs(yOwn) < 3.3 && b.vx < -5 && dMate > 0.9;
+
+  if ((chaser || (danger && (iMe.ok || !iMate.ok))) && mem.nt !== 'me') {
+    let tx = iMe.x, ty = iMe.y;
+    if (dF < 1 && !danger) {
+      // stay on the goal side of an opponent who has the ball
+      const gx = -15 - tx, gy = -ty, g = hyp(gx, gy) || 1;
+      tx += (gx / g) * 0.35;
+      ty += (gy / g) * 0.35;
+    }
+    const dx = tx - me.x, dy = ty - me.y, L = hyp(dx, dy);
+    if (me.wait <= 0 && L > 0.5) {
+      const along = (me.vx * dx + me.vy * dy) / L;
+      const n = nearestDir(dx, dy);
+      const contest = L > 2.5 && Math.abs(tFoe - iMe.t) < 0.6 && dF > 0.9;
+      const save = danger && !iMe.ok;
+      if (along < 3 && ((contest && n.c > 0.93) || (save && n.c > 0.8))) {
+        mem.lock = Math.max(mem.lock, now + 5);
+        return { move: n.m, kick: 3 };
+      }
+    }
+    return { move: goTo(me, tx, ty, L > 0.3), kick: 0 };
+  }
+
+  // off the ball
+  const oursNow = mateRestart || (mateHas && dMate < dF) || (dF > 0.9 && iMate.t < tFoe - 0.05);
+  let spot;
+  if (oursNow) {
+    const from = mateRestart || mateHas ? { x: b.x, y: b.y } : { x: iMate.x, y: iMate.y };
+    spot = supportSpot(s, from, mem.lead);
+  } else {
+    spot = guardSpot(s, ballAt(b, 0.2));
+  }
+  // after taking a restart, do not touch the ball again
+  if (mem.nt === 'me' && dMe < 1.6) {
+    const l = dMe || 1;
+    spot = { x: me.x + ((me.x - b.x) / l) * 2, y: me.y + ((me.y - b.y) / l) * 2 };
+  }
+  return { move: goTo(me, clamp(spot.x, -14.5, 14.3), clamp(spot.y, -9.3, 9.3), false), kick: 0 };
+}
+
+export default function play(s, memory) {
+  try {
+    const a = think(s, memory);
+    return { move: a.move | 0, kick: a.kick | 0 };
+  } catch (e) {
+    return { move: goTo(s.me, s.ball.x, s.ball.y, true), kick: 0 };
+  }
 }
