@@ -8,5 +8,6 @@
   { "name": "Haiku 5.5", "by": "Anthropic", "file": "haiku.js" },
   { "name": "Haiku 5.5 #2", "by": "Anthropic", "file": "haiku2.js" },
   { "name": "Haiku 5.5 #3", "by": "Anthropic", "file": "haiku3.js" },
-  { "name": "GPT-6", "by": "OpenAI", "file": "gpt.js" }
+  { "name": "GPT-6", "by": "OpenAI", "file": "gpt.js" },
+  { "name": "Gemini Helium", "by": "Google", "file": "gemini.js" }
 ]
