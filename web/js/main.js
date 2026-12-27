@@ -2,28 +2,16 @@ import { animal } from "./animals.js";
 import { Arena, TEAM } from "./arena.js";
 import { Brain } from "./brain.js";
 import { duels, ladder, training } from "./numbers.js";
-import { Bot, Net } from "./players.js";
+import { load } from "./players.js";
 import { keepMatch, loadMatches, rival, you } from "./rating.js";
-import { $, calm, COLOURS, h, whole } from "./ui.js";
+import { $, calm, COLOURS, h, keys, whole } from "./ui.js";
 
 const data = await fetch("data/site.json").then((r) => r.json());
 await loadMatches();
 data.ais.find((a) => a.kind === "final").kind = "newest"; // the strongest of the current rules is the latest one
 const by = Object.fromEntries(data.ais.map((a) => [a.name, a])), me = () => you(data);
 
-// --- networks, loaded when they are first needed -------------------------------------------------------------------------
-
-const loaded = new Map();
-function mind(name, side) {
-  const ai = by[name], file = ai.nets.at(side ? -1 : 0); // trained twice: one plays for orange and the other for black, so nobody meets an exact copy
-  if (!file) return new Bot();
-  if (!loaded.has(file.file)) {
-    const net = fetch(`data/nets/${file.file}`).then((r) => { if (!r.ok) throw new Error(`${name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Net(b, file.shape, ai.chance));
-    net.catch(() => loaded.delete(file.file));
-    loaded.set(file.file, net);
-  }
-  return loaded.get(file.file);
-}
+const mind = (name, side) => load(by[name], side);
 
 // --- choosing who plays ----------------------------------------------------------------------------------------------------
 
@@ -39,17 +27,6 @@ function person() {
   path.setAttribute("d", "M7 0h4v4h-4zM5 5h8v5h-8zM6 10h2v4h-2zM10 10h2v4h-2z");
   svg.append(path);
   return svg;
-}
-
-const KEYS = {
-  one: [[["KeyW", "W"], ["KeyA", "A"], ["KeyS", "S"], ["KeyD", "D"], "Run"], [["KeyF", "F"], "Soft"], [["KeyG", "G"], "Hard"], [["KeyH", "H"], "Quick"]],
-  two: [[["ArrowUp", "↑"], ["ArrowLeft", "←"], ["ArrowDown", "↓"], ["ArrowRight", "→"], "Run"], [["KeyK", "K"], "Soft"], [["KeyL", "L"], "Hard"], [["KeyJ", "J"], "Quick"]],
-};
-function keys(how, rules) {
-  const list = (set) => set.filter((k) => rules === "quick" || k.at(-1) !== "Quick").map((k) => h("span", {}, k.slice(0, -1).map(([code, text]) => h("kbd", { "data-key": code }, text)), h("b", {}, k.at(-1))));
-  if (how === "watch") return [];
-  if (["solo", "ranked"].includes(how)) return [h("div", {}, list(KEYS.one.map((k) => (k.at(-1) === "Hard" ? [["Space", "Space"], ...k] : k))))];
-  return [h("div", {}, "Player 1", list(KEYS.one)), h("div", {}, "Player 2", list(KEYS.two))];
 }
 
 function choices() {

@@ -1,10 +1,11 @@
-/** The browser's side of tests/test_web.py: node tests/web_check.mjs FOLDER, or node tests/web_check.mjs keys */
+/** The browser's side of tests/test_web.py: node tests/web_check.mjs FOLDER, or node tests/web_check.mjs keys, or benchmark */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Game, RULES, SEES } from "../web/js/game.js";
 import { Bot, Net } from "../web/js/players.js";
 
 if (process.argv[2] === "keys") { console.log(JSON.stringify(await keys())); process.exit(); }
+if (process.argv[2] === "benchmark") { console.log(JSON.stringify(await benchmark())); process.exit(); }
 const folder = process.argv[2], job = JSON.parse(readFileSync(join(folder, "job.json"), "utf8"));
 const floats = (name) => { const b = readFileSync(join(folder, name)); return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); };
 const size = Object.values(job.fields).reduce((a, b) => a + b, 0);
@@ -108,4 +109,40 @@ async function keys() {
     wait, heldFor6s: far.bursts, ready: far.game.quick[0],
     right: [went("solo", 0, { ...no, x: 1 }), went("versus", 1, { ...no, x: 1 })], up: [went("coop", 1, { ...no, y: 1 }), went("versus", 1, { ...no, y: 1 })],
   };
+}
+
+/** The challenges and the players that follow written code. */
+async function benchmark() {
+  globalThis.matchMedia = () => ({ matches: false });
+  const { CHALLENGES, seats, Try } = await import("../web/js/challenges.js"), { Coded, readable } = await import("../web/js/coded.js"), still = { act: () => ({ move: 0, kick: 0, mind: null }) };
+  const ai = (name) => JSON.parse(readFileSync(new URL("../web/data/site.json", import.meta.url), "utf8")).ais.find((a) => a.name === name);
+  const nets = ({ nets, chance }) => nets.map(({ file, shape }) => { const b = readFileSync(new URL(`../web/data/nets/${file}`, import.meta.url)); return new Net(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), shape, chance); });
+  const mates = nets(ai("Hydra")), rivals = nets(ai("Panther"));
+  const found = { still: {}, longest: {}, parked: 0, off: 0, seconds: {} };
+  for (const [key, { seconds }] of Object.entries(CHALLENGES)) {
+    let won = 0, longest = 0;
+    for (let n = 0; n < 60; n++) { // the person does nothing, the others play as on the page
+      const t = new Try({ challenge: key, seed: n, minds: seats(n, still, mates, rivals) }), at = t.game.pos.map((p) => [...p]);
+      let steps = 0;
+      while (!t.over) {
+        t.tick([]); steps++;
+        if (!t.over) for (const k of t.absent) found.parked = Math.max(found.parked, Math.hypot(t.game.pos[k][0] - at[k][0], t.game.pos[k][1] - at[k][1]));
+      }
+      won += t.won; longest = Math.max(longest, steps * 0.02);
+    }
+    found.still[key] = won / 60; found.longest[key] = longest; found.seconds[key] = seconds;
+  }
+  const g = new Game(RULES.quick, 7); // what written code sees has to be the pitch, for both teams
+  for (let t = 0; t < 300; t++) {
+    g.step([1 + t % 8, 3, 5, 1 + (t >> 2) % 8], [t % 4, 2, 1, 3]);
+    for (let k = 0; k < 4; k++) {
+      const s = readable(g.see(k)), way = k < 2 ? 1 : -1, foes = [0, 1, 2, 3].filter((j) => j >> 1 !== k >> 1).sort((a, b) => g.gap(a) - g.gap(b));
+      const check = (p, [x, y], [vx, vy]) => { found.off = Math.max(found.off, Math.abs(p.x - way * x), Math.abs(p.y - way * y), Math.abs(p.vx - way * vx), Math.abs(p.vy - way * vy)); };
+      check(s.me, g.pos[k], g.vel[k]); check(s.mate, g.pos[k ^ 1], g.vel[k ^ 1]); check(s.ball, g.ball, g.ballVel);
+      foes.forEach((j, n) => { check(s.foes[n], g.pos[j], g.vel[j]); found.off = Math.max(found.off, Math.abs(s.foes[n].wait - g.quick[j])); });
+    }
+  }
+  const act = (play) => { const c = new Coded(play), { move, kick } = c.act(g.see(0)); return [move, kick, c.failed]; };
+  found.wrong = [act(() => { throw new Error("no"); }), act(() => ({ move: 12, kick: 7 })), act(() => undefined), act(() => ({ move: 3, kick: 2 }))];
+  return found;
 }

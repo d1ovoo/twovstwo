@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Benchmark: twovstwo</title>
+<meta name="description" content="Take the same football test as the AIs, and see which language model writes the best team.">
+<meta name="theme-color" content="#f4f3ee">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/benchmark.css">
+<script type="module" src="js/benchmark.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="42" height="33">twovstwo</a>
+  <nav aria-label="Pages">
+    <a href="./">Play</a>
+    <a href="benchmark.html" aria-current="page">Benchmark</a>
+    <a href="https://github.com/d1ovoo/twovstwo">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section id="play" class="play">
+    <svg class="lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <circle cx="640" cy="560" r="470"/><circle cx="1440" cy="0" r="230"/><path d="M0 330H1440"/>
+    </svg>
+    <h1 id="title">Take their test.</h1>
+
+    <div class="stage" id="stage">
+      <div class="board">
+        <span class="side" id="sideA"></span>
+        <span class="middle" id="middle"></span>
+        <span class="side right" id="sideB"></span>
+      </div>
+      <div class="field" id="field">
+        <canvas id="pitch" tabindex="0" role="img" aria-label="Football pitch, seen from above"></canvas>
+        <p id="call" class="call" role="status"></p>
+        <div id="hint" class="hint" hidden></div>
+        <div id="result" class="result" role="dialog" aria-label="Result" hidden></div>
+      </div>
+      <div class="under">
+        <div class="time"><span id="clock"></span><i id="timeline"></i></div>
+        <div class="keys" id="keysBar"></div>
+        <button type="button" id="leave" class="small" hidden>Leave</button>
+      </div>
+      <div class="touch" id="touch" hidden>
+        <div class="stick" id="stick"><i></i></div>
+        <div class="buttons"><button type="button" data-kick="1">Soft</button><button type="button" data-kick="3">Quick</button><button type="button" data-kick="2">Hard</button></div>
+      </div>
+    </div>
+
+    <form id="setup" class="setup">
+      <fieldset class="modes">
+        <legend class="unseen">Test</legend>
+        <label><input type="radio" name="view" value="challenges" checked><span>For people</span></label>
+        <label><input type="radio" name="view" value="teams"><span>For AI models</span></label>
+      </fieldset>
+      <div id="panel" class="panel"></div>
+    </form>
+
+    <div class="brain" id="below"></div>
+  </section>
+</main>
+
+<div id="tip" class="tip" hidden></div>
+<noscript><p class="problem">This page runs the game and the networks in your browser, so it needs JavaScript.</p></noscript>
+</body>
+</html>

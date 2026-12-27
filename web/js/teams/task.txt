@@ -1,0 +1,35 @@
+Write a team for a 2 against 2 football game, as one JavaScript function. Your team plays full matches against other AIs, and the results decide its rating. You have one attempt and cannot test it.
+
+ANSWER
+Reply with one code block that holds a complete JavaScript module. It must export a default function:
+
+    export default function play(s, memory) {
+      return { move: 0, kick: 0 };
+    }
+
+Both of your players run this function separately, 10 times a second. Each controls only itself. They cannot talk to each other, but they see the same pitch.
+No imports, no network, no page access. Plain JavaScript and Math only.
+
+WHAT A PLAYER SEES (metres, seconds, metres per second)
+s.me     { x, y, vx, vy, wait }     you
+s.mate   { x, y, vx, vy, wait }     your teammate
+s.foes   [ { x, y, vx, vy, wait }, { ... } ]     the opponents, the one nearer to the ball first
+s.ball   { x, y, vx, vy }
+"wait" is how many seconds until that player can make another quick move.
+memory is an empty object at the start of a match. It is yours alone, and what you store in it stays until the end of the match.
+
+You always attack to the right, whichever side you are on. The pitch goes from x = -15 to 15 and from y = -10 to 10, with y pointing up. You score at x = 15 with y between -3 and 3. Your own goal is at x = -15.
+
+WHAT A PLAYER DOES
+move: 0 stand still, 1 right, 2 right and up, 3 up, 4 left and up, 5 left, 6 left and down, 7 down, 8 right and down.
+kick: 0 nothing, 1 soft kick (13 m/s), 2 hard kick (18 m/s), 3 quick move.
+
+RULES
+- A match lasts 60 seconds. After a goal the ball goes to the middle and all players start at random places in their own half. A draw counts as half a win.
+- Players are circles with a radius of 0.5 and run at up to 6 m/s, or 4.2 m/s with the ball within 0.9 m. They need time to speed up and turn: each second they close the gap to the wanted speed at a rate of 3 (63% after a third of a second).
+- The ball has a radius of 0.2. It loses speed at a rate of 0.6 a second, so it rolls about speed / 0.6 metres in total.
+- A ball within 0.9 m of you is dragged along with you. If you have had it for 0.3 s and no opponent is within 2.5 m, it also swings around you to the side you run to.
+- A kick works when the centre of the ball is within 0.9 m of you. It goes from you through the ball, turned towards the pressed move: take the direction from you to the ball (length 1), add 1.5 times the direction of the move, and never backwards. 0.3 of your own speed is added. You can kick again after 0.5 s.
+- If an opponent within 0.9 m of the ball is nearer to it than you, your kick only pokes it at 3 m/s.
+- A quick move is a sudden burst in the direction of the move: up to 6 m/s without the ball, or 4 m/s with the ball, which comes along. It works every 5 seconds, and you cannot kick for 0.5 s after it.
+- If the ball leaves the pitch, the team that did not touch it last gets a kick-in, corner or goal kick. Its nearest player is put behind the ball, 0.75 m from its centre, and cannot move until it kicks, which must happen within 4 seconds. You can recognise your own restart by this: you and the ball both stand still, 0.75 m apart. Opponents stay 5 m away until the kick. A kick-in cannot go straight into the goal, and whoever takes a restart may not touch the ball again before somebody else.

@@ -1,0 +1,40 @@
+/* Only what the benchmark page adds to style.css. */
+.top nav [aria-current] { color: var(--text); font-weight: 600; }
+main { padding-bottom: 5rem; }
+.panel { display: grid; gap: 1.1rem; }
+#below { grid-column: 1 / -1; }
+
+.tests { display: grid; border: 1px solid var(--rule); border-radius: 4px; padding: 0; margin: 0; overflow: hidden; }
+.tests > div, .tests label span { display: grid; grid-template-columns: minmax(0, 1fr) 3.6rem 3.6rem; align-items: baseline; padding: .55rem .8rem; }
+.tests > div { color: var(--soft); font-size: .88rem; padding-block: .4rem .3rem; }
+.tests label { border-top: 1px solid var(--rule); cursor: pointer; }
+.tests label:hover span { background: var(--sheet); }
+.tests input { position: absolute; opacity: 0; pointer-events: none; }
+.tests b { font-weight: 500; text-align: right; }
+.tests > div b { font-weight: 400; }
+.tests input:checked + span { background: var(--tint); box-shadow: inset 3px 0 0 var(--orange); }
+.tests input:focus-visible + span { outline: 2px solid var(--text); outline-offset: -3px; }
+
+.against { display: flex; align-items: center; justify-content: space-between; color: var(--soft); }
+.against button { color: var(--text); }
+.links { display: flex; justify-content: space-between; }
+.links a { color: var(--text); text-underline-offset: .3em; }
+
+/* One dot per try: large for a success, small for a miss. */
+.tries { display: flex; gap: .4rem; align-items: center; height: 2.7rem; }
+.tries i { width: 1rem; height: 1rem; border-radius: 50%; border: 1.5px solid #b9b5a8; }
+.tries i.won { background: var(--orange); border-color: var(--deep); }
+.tries i.lost { background: var(--ink); border-color: var(--ink); transform: scale(.4); }
+
+.ranking .plus { color: var(--soft); font-weight: 400; font-size: 1rem; }
+.result .ranking .name { width: 7.5rem; font-size: 1.05rem; }
+.result .ranking td { height: 2.4rem; }
+.result .ranking .animal { width: 1.9rem; }
+.result .bar b { font-size: 1.05rem; }
+#below .ranking .name { width: 19rem; }
+
+@media (max-width: 700px) {
+  .tries { gap: .2rem; } .tries i { width: .72rem; height: .72rem; }
+  .playing .side span { font-size: .9rem; }
+  #below .ranking .name { width: 10.5rem; white-space: normal; line-height: 1.15; }
+}

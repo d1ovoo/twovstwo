@@ -40,6 +40,8 @@ Run everything from this folder, in PowerShell, on a computer with an NVIDIA gra
 | Make a match animation | `.venv\Scripts\python scripts\gif_match.py match.gif runs\gen1\seed11\1000.pt bot` |
 | Rate every AI after a new version | `.venv\Scripts\python scripts\elo.py ladder` |
 | Update the website after that, then commit `web/` and push | `.venv\Scripts\python scripts\site.py` |
+| Measure the challenges on the benchmark page again, after a new AI | `node scripts\benchmark.mjs challenges` |
+| Rate the teams that language models wrote (`web/js/teams`) | `node scripts\benchmark.mjs teams` |
 | Train the model without a coach (continues where it stopped) | `.venv\Scripts\python scripts\solo.py train` |
 | Compare the coached and the no-coach run | `.venv\Scripts\python scripts\history.py compare` |
 | Run the tests | `.venv\Scripts\python -m pytest` |

@@ -38,3 +38,15 @@ export function tip(event, title, ...lines) {
   box.style.transform = `translate(${Math.max(8, Math.min(innerWidth - width - 8, from.clientX + 14))}px, ${from.clientY + 18 + height > innerHeight ? from.clientY - height - 12 : from.clientY + 18}px)`;
 }
 export const noTip = () => { $("tip").hidden = true; };
+
+/** The keys that do something in this mode, as they stand under the pitch. */
+const KEYS = {
+  one: [[["KeyW", "W"], ["KeyA", "A"], ["KeyS", "S"], ["KeyD", "D"], "Run"], [["KeyF", "F"], "Soft"], [["KeyG", "G"], "Hard"], [["KeyH", "H"], "Quick"]],
+  two: [[["ArrowUp", "↑"], ["ArrowLeft", "←"], ["ArrowDown", "↓"], ["ArrowRight", "→"], "Run"], [["KeyK", "K"], "Soft"], [["KeyL", "L"], "Hard"], [["KeyJ", "J"], "Quick"]],
+};
+export function keys(how, rules) {
+  const list = (set) => set.filter((k) => rules === "quick" || k.at(-1) !== "Quick").map((k) => h("span", {}, k.slice(0, -1).map(([code, text]) => h("kbd", { "data-key": code }, text)), h("b", {}, k.at(-1))));
+  if (how === "watch") return [];
+  if (["solo", "ranked"].includes(how)) return [h("div", {}, list(KEYS.one.map((k) => (k.at(-1) === "Hard" ? [["Space", "Space"], ...k] : k))))];
+  return [h("div", {}, "Player 1", list(KEYS.one)), h("div", {}, "Player 2", list(KEYS.two))];
+}

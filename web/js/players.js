@@ -119,4 +119,17 @@ export class Bot {
   }
 }
 
+const loaded = new Map();
+/** An AI from data/site.json, loaded when it is first needed. Most were trained twice: one plays for orange and the other for black, so nobody meets an exact copy. */
+export function load(ai, side) {
+  const file = ai.nets.at(side ? -1 : 0);
+  if (!file) return new Bot();
+  if (!loaded.has(file.file)) {
+    const net = fetch(`data/nets/${file.file}`).then((r) => { if (!r.ok) throw new Error(`${ai.name} could not be loaded.`); return r.arrayBuffer(); }).then((b) => new Net(b, file.shape, ai.chance));
+    net.catch(() => loaded.delete(file.file));
+    loaded.set(file.file, net);
+  }
+  return loaded.get(file.file);
+}
+
 export { SEES };

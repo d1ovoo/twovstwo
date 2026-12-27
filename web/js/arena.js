@@ -136,7 +136,7 @@ export class Arena {
   }
 
   start(setup) {
-    this.match = new Match(setup);
+    this.match = setup.match ?? new Match(setup);
     this.playing = setup.mode !== "watch";
     this.paused = !this.playing && calm.matches;
     this.effects = [];
@@ -146,9 +146,9 @@ export class Arena {
     held.clear(); light(null, false);
     this.prev = this.snap();
     this.hold = this.playing ? { from: this.prev, wait: 1100, glide: 0, passed: 0 } : null;
-    this.say(this.playing ? "Ready" : "", 1000);
+    this.say(this.playing ? setup.call ?? "Ready" : "", 1000);
     this.on.score([0, 0]);
-    this.on.clock(MATCH);
+    this.on.clock(this.match.left);
   }
 
   stop() { this.match = null; this.playing = false; this.hold = null; this.say(""); $("hint").hidden = true; }
@@ -207,10 +207,10 @@ export class Arena {
     if (seen.thought) this.think();
     if (seen.goal) {
       this.on.score(g.score, seen.goal.team);
-      this.say("Goal", 1200);
+      if (!m.short) this.say("Goal", 1200);
       this.effects.push({ kind: "goal", at: seen.goal.from.ball, team: seen.goal.team, from: now, long: 900 });
       this.hold = { from: seen.goal.from, wait: 1150, glide: calm.matches ? 0 : 450, passed: 0 };
-    } else if (seen.out) {
+    } else if (seen.out && !m.short) {
       const own = m.humans.indexOf(seen.out.taker), who = own < 0 ? "" : m.humans.length > 1 ? `Player ${own + 1}: ` : "Your ";
       const what = RESTARTS[seen.out.kind];
       this.say(who === "Your " ? who + what.toLowerCase() : who + what, 1300, true);
@@ -219,9 +219,9 @@ export class Arena {
     if (this.hold) { this.trails = [[], [], [], [], []]; this.prev = this.snap(); }
     if (m.piece === 0) this.on.clock(m.left);
     if (m.over) {
-      this.hold = null;
+      this.hold = m.short && (seen.goal || seen.out) ? { from: seen.goal ? seen.goal.from : seen.before, wait: Infinity, glide: 0, passed: 0 } : null; // a challenge stays as it ended
       const [a, b] = g.score;
-      if (!this.playing) this.say(a === b ? "Draw" : "Full time");
+      if (!this.playing && !m.short) this.say(a === b ? "Draw" : "Full time");
       $("hint").hidden = true;
       this.on.over(m);
     }
@@ -355,6 +355,7 @@ export class Arena {
     pen.globalAlpha = 1;
 
     for (let k = 0; k < 4; k++) {
+      if (m.absent?.includes(k)) continue;
       const [x, y] = this.place(pos[k]), team = TEAM[k >> 1], own = m.humans.indexOf(k);
       pen.beginPath(); pen.arc(x, y, 0.5 * z, 0, 7); pen.fillStyle = team; pen.fill();
       const speed = Math.hypot(...g.vel[k]);

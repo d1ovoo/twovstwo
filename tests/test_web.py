@@ -1,6 +1,7 @@
 """The game in the browser (web/js) has to be the same game as the one the players trained in. Needs Node."""
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -129,6 +130,30 @@ def test_the_website_shows_every_listed_model() -> None:
     for ai in data["ais"]:
         assert ai["name"] in drawn and all((NETS / n["file"]).stat().st_size == 2 * weights(n["shape"]) for n in ai["nets"])
     assert len({n["file"] for n in data["ais"][0]["nets"]}) == 2 and data["ais"][0]["chance"] < 1  # nobody meets an exact copy, and long trainings leave less to chance
+
+
+def test_the_challenges_and_the_written_teams_work_as_described() -> None:
+    done = subprocess.run(["node", str(ROOT / "tests" / "web_check.mjs"), "benchmark"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-2000:]
+    found = json.loads(done.stdout)
+    assert all(share <= 0.05 for key, share in found["still"].items() if key != "alone") and found["still"]["alone"] < 0.4  # doing nothing is not a way to pass
+    assert all(found["longest"][k] <= s + 0.01 for k, s in found["seconds"].items())
+    assert found["parked"] == 0  # who takes no part stays out of the way
+    assert found["off"] < 1e-4
+    assert found["wrong"] == [[0, 0, 1], [0, 0, 1], [0, 0, 1], [3, 2, 0]]  # a mistake costs the decision, not the match
+
+
+def test_the_benchmark_page_is_up_to_date() -> None:
+    site, bench = (json.loads((ROOT / "web/data" / f).read_text(encoding="utf-8")) for f in ("site.json", "benchmark.json"))
+    assert bench["code"] == site["code"] and bench["challenges"]["names"][0] == site["ais"][0]["name"]  # after a release: node scripts/benchmark.mjs challenges, then teams
+    names, folder = {a["name"] for a in site["ais"]}, ROOT / "web/js/teams"
+    assert set(bench["challenges"]["names"]) | set(bench["challenges"]["against"]) <= names
+    listed = json.loads((folder / "teams.json").read_text(encoding="utf-8"))
+    assert [t["file"] for t in bench["teams"]] == [t["file"] for t in listed] and {p.name for p in folder.glob("*.js")} == {t["file"] for t in listed}
+    for team in bench["teams"]:
+        assert set(team["against"]) <= names and team["failed"] == 0
+        code = (folder / team["file"]).read_text(encoding="utf-8")
+        assert not re.search(r"\b(import|fetch|XMLHttpRequest|WebSocket|eval|Function|document|window|globalThis|self|localStorage|process|require)\b", code), team["file"]  # a team only plays
 
 
 def weights(shape: list[int]) -> int:
