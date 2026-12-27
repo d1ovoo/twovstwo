@@ -26,6 +26,7 @@ main { padding-bottom: 5rem; }
 .tries i.won { background: var(--orange); border-color: var(--deep); }
 .tries i.lost { background: var(--ink); border-color: var(--ink); transform: scale(.4); }
 
+.ranking .bar b { white-space: nowrap; }
 .ranking .plus { color: var(--soft); font-weight: 400; font-size: 1rem; }
 .result .ranking .name { width: 7.5rem; font-size: 1.05rem; }
 .result .ranking td { height: 2.4rem; }
