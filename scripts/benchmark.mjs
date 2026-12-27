@@ -130,7 +130,7 @@ async function rate(teams, matches) {
       failed += found[n].failed;
     });
     const rating = elo(Object.entries(against).map(([name, { games }]) => ({ games, elo: site.ais.find((a) => a.name === name).elo })));
-    console.log(`\n${team.name}: Elo ${rating.elo}, give or take ${rating.margin}${failed ? `, ${failed} decisions failed` : ""}`);
+    console.log(`\n${team.name}${team.file ? ` (${team.file})` : ""}: Elo ${rating.elo}, give or take ${rating.margin}${failed ? `, ${failed} decisions failed` : ""}`);
     for (const [name, { games, goals }] of Object.entries(against)) console.log(`  against ${name.padEnd(8)} won ${games[0]} drew ${games[1]} lost ${games[2]}, goals ${goals.map((g) => (g / matches).toFixed(1)).join(" : ")}`);
     return { ...team, ...rating, matches, failed, against: Object.fromEntries(Object.entries(against).map(([name, { games }]) => [name, games])) };
   });

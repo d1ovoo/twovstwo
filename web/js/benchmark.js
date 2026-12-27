@@ -10,7 +10,9 @@ import { $, calm, COLOURS, h, keys, whole } from "./ui.js";
 const [site, bench] = await Promise.all(["data/site.json", "data/benchmark.json"].map((file) => fetch(file).then((r) => r.json())));
 site.ais.find((a) => a.kind === "final").kind = "newest";
 const by = Object.fromEntries(site.ais.map((a) => [a.name, a])), best = bench.challenges.names[0], solved = bench.challenges.solved;
-const teams = [...bench.teams].sort((a, b) => b.elo - a.elo);
+const ranked = [...bench.teams].sort((a, b) => b.elo - a.elo);
+/** Every model once: of a model that wrote several teams, the middle one, neither its luckiest nor its unluckiest. */
+const teams = [...new Set(ranked.map((t) => t.name))].map((name) => ranked.filter((t) => t.name === name)).map((own) => own[own.length >> 1]).sort((a, b) => b.elo - a.elo);
 const percent = (v) => `${Math.round(100 * v)}%`;
 
 // --- your results, kept on this device -----------------------------------------------------------------------------------
@@ -159,7 +161,7 @@ function ranking() {
     try { await navigator.clipboard.writeText(await fetch("js/teams/task.txt").then((r) => r.text())); button.textContent = "Copied"; } catch { button.textContent = "Could not copy"; }
     setTimeout(() => { button.textContent = "Copy the task"; }, 1800);
   };
-  $("panel").replaceChildren(h("p", {}, "Every model gets the same task. Each team is one attempt."), h("button", { type: "button", class: "go", onclick: task }, "Copy the task"),
+  $("panel").replaceChildren(h("p", {}, "Every model gets the same task."), h("button", { type: "button", class: "go", onclick: task }, "Copy the task"),
     h("p", { class: "links" }, h("a", { href: "js/teams/task.txt" }, "Read the task"), h("a", { href: `js/teams/${now.team.file}` }, `${now.team.name}'s code`)));
 
   const known = [...new Set([best, ...teams.flatMap((t) => Object.keys(t.against))])].map((name) => by[name]);
