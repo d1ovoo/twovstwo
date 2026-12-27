@@ -3,6 +3,7 @@
  *
  *   node scripts/benchmark.mjs challenges [TRIES]   how often the AIs solve each challenge, in the place where a person plays
  *   node scripts/benchmark.mjs teams [MATCHES]      an Elo for every team in web/js/teams, from matches against AIs whose Elo is known
+ *   node scripts/benchmark.mjs add                  the same, but only for teams without a result yet
  *   node scripts/benchmark.mjs check [MATCHES]      the same for Turtle and Rabbit, whose Elo we know: is the measurement right?
  *
  * Run `challenges` and `teams` after scripts/site.py whenever there is a new AI.
@@ -63,6 +64,13 @@ if (!isMainThread) {
   const save = (part) => writeFileSync(OUT, `${JSON.stringify({ ...(existsSync(OUT) ? read("data/benchmark.json") : {}), code: site.code, ...part })}\n`);
   if (what === "challenges") save({ challenges: await challenges(Number(count ?? 1000)) });
   else if (what === "teams") save({ teams: await rate(read("js/teams/teams.json"), Number(count ?? 120)) });
+  else if (what === "add") {
+    const { code, teams: old } = read("data/benchmark.json");
+    if (code !== site.code) throw new Error("The game has changed since the last ratings, so rate every team: node scripts/benchmark.mjs teams");
+    const listed = read("js/teams/teams.json"), had = (team) => old.find((t) => t.file === team.file);
+    const fresh = await rate(listed.filter((t) => !had(t)), 120);
+    save({ teams: listed.map((t) => ({ ...(had(t) ?? fresh.find((f) => f.file === t.file)), ...t })) });
+  }
   else if (what === "check") await rate([{ name: "Turtle" }, { name: "Rabbit" }], Number(count ?? 120));
   else { console.log(readFileSync(new URL(import.meta.url), "utf8").split("*/")[0]); process.exit(1); }
   console.log(`${((Date.now() - started) / 1000).toFixed(0)} s`);

@@ -159,7 +159,7 @@ function ranking() {
     try { await navigator.clipboard.writeText(await fetch("js/teams/task.txt").then((r) => r.text())); button.textContent = "Copied"; } catch { button.textContent = "Could not copy"; }
     setTimeout(() => { button.textContent = "Copy the task"; }, 1800);
   };
-  $("panel").replaceChildren(h("p", {}, "Every model gets the same task and one attempt to write a team."), h("button", { type: "button", class: "go", onclick: task }, "Copy the task"),
+  $("panel").replaceChildren(h("p", {}, "Every model gets the same task. Each team is one attempt."), h("button", { type: "button", class: "go", onclick: task }, "Copy the task"),
     h("p", { class: "links" }, h("a", { href: "js/teams/task.txt" }, "Read the task"), h("a", { href: `js/teams/${now.team.file}` }, `${now.team.name}'s code`)));
 
   const known = [...new Set([best, ...teams.flatMap((t) => Object.keys(t.against))])].map((name) => by[name]);
