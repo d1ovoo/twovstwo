@@ -23,11 +23,11 @@ from football.players import Bot, Net, newborn  # noqa: E402
 WEB, RUNS = ROOT / "web" / "data", ROOT / "runs"
 KEYS = {"goals": "goals_both", "shots": "shots_per_match", "passes": "passes_per_match", "accuracy": "pass_success", "assists": "assists_per_match",
         "crowding": "team_at_ball", "apart": "teammate_distance", "out": "over_side_line", "bursts": "quick_without_ball"}  # fmt: skip
-FINAL = ("aims", "long")  # folders whose players trained under the rules on the site
+FINAL = ("aims", "long", "finish")  # folders whose players trained under the rules on the site
 # What was changed on the way, as share of the coached run: scripts/history.py COACHED and PLAN.md.
 CHANGES = ((0.133, "Conceding counts half"), (0.359, "New places at kick-ins"), (0.5, "More varied opponents"), (0.515, "Quick move"), (0.56, "Hard first-time kicks"),
            (0.575, "Tackles only poke"), (0.675, "Slower turning"), (0.735, "Faster kicks"), (0.749, "Turning with the ball"), (0.772, "Balls out cost"),
-           (0.8, "Quick move every 5 s"), (1.0, "Faster learning"))  # fmt: skip
+           (0.8, "Quick move every 5 s"), (1.0, "Faster learning"), (1.2717, "Smaller steps"))  # fmt: skip
 
 
 def written(name: str, net: Net) -> dict:

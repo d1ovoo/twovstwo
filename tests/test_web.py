@@ -73,7 +73,7 @@ def test_every_step_is_the_same(rules: str, who: str, tmp_path: Path) -> None:
         assert found["restarts"] > 20 and found["goals"] > 5  # otherwise the restarts were not really tested
 
 
-@pytest.mark.parametrize("name", ["griffin-1", "griffin-2", "rhino-1", "panther-2", "fox-1", "rabbit-1", "snail-1", "bot"])
+@pytest.mark.parametrize("name", ["hydra-1", "hydra-2", "griffin-1", "griffin-2", "rhino-1", "panther-2", "fox-1", "rabbit-1", "snail-1", "bot"])
 def test_players_decide_the_same(name: str, tmp_path: Path) -> None:
     torch.manual_seed(4)
     game = Game(400, 2, "cpu", seed=5, physics=DRIBBLING)

@@ -32,10 +32,10 @@ SEEDS = (71, 72)
 # Where a stretch was tried again from an earlier point, only the try that went on is listed.
 COACHED = (("champion", 0, 265, 0.5), ("fix_concede", 276, 286, 0.5), ("champion", 290, 1000, 0.5), ("stretch_varied", 515, 515, 1), ("quick", 520, 560, 1),
            ("first_time", 565, 575, 1), ("poke", 580, 590, 1), ("dribbler", 595, 675, 1), ("turning", 680, 735, 1), ("passing", 740, 800, 1), ("aims", 805, 1000, 1),
-           ("long", 689, 803, 1.525))  # fmt: skip
-BUDGETS = (12, 24, 24.6, 36.6)  # billions; the log counts from the last start of a longer budget, always as a share of that one
+           ("long", 689, 820, 1.525), ("finish", 1000, 1000, 1.30086))  # fmt: skip
+BUDGETS = (12, 24, 24.6, 36.6, 31.2206)  # billions; the log counts from the last start of another budget, always as a share of that one
 PANEL = ("Turtle", "Rabbit", "Wolf", "Bear", "Shark", "Panther", "Tiger")  # rated opponents, weak to strong
-STATE = {"coached": RUNS / "long" / "state.pt", "solo": RUNS / "solo" / "state.pt"}
+STATE = {"coached": RUNS / "finish" / "state.pt", "solo": RUNS / "solo" / "state.pt"}
 
 
 def versions(run: str) -> list[tuple[float, Path, str]]:
@@ -58,7 +58,7 @@ def log(run: str) -> None:
     state = torch.load(STATE[run], map_location="cpu", weights_only=True)
     rows, size, sizes = state["log"], 0, []
     for n, r in enumerate(rows):
-        size += n > 0 and r["share"] < rows[n - 1]["share"]  # the budget grew here
+        size += n > 0 and (r["share"] < rows[n - 1]["share"] or r["share"] > rows[n - 1]["share"] + 0.01)  # the budget grew here, or got shorter
         sizes.append(BUDGETS[size] / 24 if run == "coached" else 1)
     assert run != "coached" or size == len(BUDGETS) - 1, "a budget is missing in BUDGETS"
     with (out / "log.csv").open("w", newline="", encoding="utf-8") as file:

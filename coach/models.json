@@ -1,5 +1,18 @@
 [
   {
+    "name": "Hydra",
+    "file": "runs/finish/seed{seed}/1000.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "27 Dec, 12:43",
+    "note": "Griffin's players with 1.8 billion more decisions; for the last 0.7 billion the learning rate fell to 5e-5",
+    "against": "Griffin",
+    "won": 52,
+    "lost": 26
+  },
+  {
     "name": "Griffin",
     "file": "runs/long/seed{seed}/0803.pt",
     "seeds": [
