@@ -19,8 +19,8 @@ export function keepMatch(match) {
 const log1p = (v) => (v > 0 ? -Math.log1p(Math.exp(-v)) : v - Math.log1p(Math.exp(v))); // log of the chance to win with this lead
 
 /** The most likely rating and the range that holds it with 90% probability, or null before the first match. */
-export function you({ ais, code }) {
-  const by = new Map(ais.map((a) => [a.name, a]));
+export function you({ ais, hidden = [], code }) {
+  const by = new Map([...ais, ...hidden].map((a) => [a.name, a])); // matches against AIs that have left the page still count
   const mine = matches.filter((m) => m.mode === "with_ai" && m.code === code && by.has(m.with) && by.has(m.against)).slice(-RECENT);
   if (!mine.length) return null;
   const top = Math.max(...ais.map((a) => a.elo)) + 1500, at = [], belief = [];

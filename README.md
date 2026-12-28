@@ -4,7 +4,7 @@
 
 [![Two AI teams playing on the website, with sixteen AIs to choose from](web/preview.png)](https://twovstwo.vercel.app)
 
-Neural networks that started clueless and learned 2v2 football by playing each other: 24 billion decisions each, in 17 hours on one graphics card. You can play with and against sixteen of them in your browser, look inside a network while it plays, and go through the whole training.
+Neural networks that started clueless and learned 2v2 football by playing each other: 36.6 billion decisions each, in 32 hours of training. You can play with and against sixteen of them in your browser, look inside a network while it plays, and go through the whole training.
 
 ## How it works
 

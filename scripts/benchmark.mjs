@@ -20,7 +20,7 @@ const { Match } = await import("../web/js/arena.js"), { Bot, Net } = await impor
 
 const WORKERS = 6, SCALE = Math.log(10) / 400;
 const AGAINST = ["Panther", "newest"], SHOWN = ["newest", "Griffin", "Rhino", "Rabbit"]; // challenges: the two opponents, and who takes the test
-const RIVALS = ["Snail", "Turtle", "Duck", "Rabbit", "Wolf", "Viper", "Bear", "Shark", "Panther"]; // for teams: spread over the lower ladder
+const RIVALS = ["Snail", "Turtle", "Duck", "Rabbit", "Lynx", "Viper", "Bear", "Shark", "Panther"]; // for teams: spread over the lower ladder
 const site = read("data/site.json"), real = (name) => (name === "newest" ? site.ais[0].name : name), nets = new Map();
 
 function players(name) {

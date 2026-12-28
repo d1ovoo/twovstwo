@@ -155,7 +155,7 @@ export function training(data, watch) {
   });
   const cell = (key, label, name = "") => h("div", { class: name }, cells[key], h("span", {}, label));
   const facts = [["Networks", data.run.networks], ["Weights each", whole(data.run.weights)], ["Decisions each", `${total} billion`], ["Football played each", `${Math.round(total * 1e9 * 0.1 / 31557600)} years`],
-    ["Matches at once", whole(data.run.matches)], ["Learning steps", whole(data.run.updates)], ["Versions measured", data.run.versions], ["Hours of training", one(data.run.hours)], ["Graphics cards", "1 RTX 4060"]];
+    ["Matches at once", whole(data.run.matches)], ["Learning steps", whole(data.run.updates)], ["Versions measured", data.run.versions], ["Hours of training", one(data.run.hours)], ["Graphics cards", "RTX 4060, Tesla T4"]];
   $("training").replaceChildren(
     h("h2", { class: "title" }, `${total} billion decisions in ${Math.round(data.run.hours)} hours.`),
     h("div", { class: "run" },

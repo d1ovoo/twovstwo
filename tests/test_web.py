@@ -74,7 +74,7 @@ def test_every_step_is_the_same(rules: str, who: str, tmp_path: Path) -> None:
         assert found["restarts"] > 20 and found["goals"] > 5  # otherwise the restarts were not really tested
 
 
-@pytest.mark.parametrize("name", ["hydra-1", "hydra-2", "griffin-1", "griffin-2", "rhino-1", "panther-2", "fox-1", "rabbit-1", "snail-1", "bot"])
+@pytest.mark.parametrize("name", ["kraken-1", "kraken-2", "hydra-1", "hydra-2", "griffin-1", "griffin-2", "rhino-1", "panther-2", "lynx-1", "rabbit-1", "snail-1", "bot"])
 def test_players_decide_the_same(name: str, tmp_path: Path) -> None:
     torch.manual_seed(4)
     game = Game(400, 2, "cpu", seed=5, physics=DRIBBLING)
@@ -123,7 +123,9 @@ def test_a_key_press_is_one_quick_move_and_everyone_steers_as_they_see_the_pitch
 
 def test_the_website_shows_every_listed_model() -> None:
     data = json.loads((ROOT / "web/data/site.json").read_text(encoding="utf-8"))
-    names, listed = [a["name"] for a in data["ais"]], [m["name"] for m in json.loads((ROOT / "coach/models.json").read_text(encoding="utf-8"))]
+    models = json.loads((ROOT / "coach/models.json").read_text(encoding="utf-8"))
+    names, listed = [a["name"] for a in data["ais"]], [m["name"] for m in models if not m.get("hidden")]
+    assert [h["name"] for h in data["hidden"]] == [m["name"] for m in models if m.get("hidden")] and all(h["elo"] and h["own"] for h in data["hidden"])  # old matches against them still count
     assert sorted(names) == sorted([*listed, "Turtle", "Snail"]) and all(" " not in n for n in names)  # after a release: python scripts/site.py
     assert len(data["games"]) == len(names) * (len(names) - 1) / 2
     drawn = (ROOT / "web/js/animals.js").read_text(encoding="utf-8")

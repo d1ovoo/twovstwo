@@ -1,5 +1,18 @@
 [
   {
+    "name": "Kraken",
+    "file": "runs/long-final/seed{seed}/1000.pt",
+    "seeds": [
+      71,
+      72
+    ],
+    "when": "28 Dec, 13:38",
+    "note": "Griffin's training taken to the end of its budget: 7.2 billion more decisions, the learning rate falling to 1e-4, part of it on Kaggle",
+    "against": "Hydra",
+    "won": 58,
+    "lost": 21
+  },
+  {
     "name": "Hydra",
     "file": "runs/finish/seed{seed}/1000.pt",
     "seeds": [
@@ -161,7 +174,8 @@
     "note": "First with the quick move, after 15 minutes. Wins 61% against Wolf and loses 17%.",
     "against": "Wolf",
     "won": 61,
-    "lost": 17
+    "lost": 17,
+    "hidden": true
   },
   {
     "name": "Wolf",
@@ -175,7 +189,8 @@
     "note": "The champion, trained a little longer against more varied opponents. Shoots and passes, never dribbles.",
     "against": "Fox",
     "won": 32,
-    "lost": 41
+    "lost": 41,
+    "hidden": true
   },
   {
     "name": "Fox",
@@ -189,7 +204,8 @@
     "note": "8 hours of training under the original rules.",
     "against": "Rabbit",
     "won": 100,
-    "lost": 0
+    "lost": 0,
+    "hidden": true
   },
   {
     "name": "Rabbit",

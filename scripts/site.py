@@ -23,11 +23,11 @@ from football.players import Bot, Net, newborn  # noqa: E402
 WEB, RUNS = ROOT / "web" / "data", ROOT / "runs"
 KEYS = {"goals": "goals_both", "shots": "shots_per_match", "passes": "passes_per_match", "accuracy": "pass_success", "assists": "assists_per_match",
         "crowding": "team_at_ball", "apart": "teammate_distance", "out": "over_side_line", "bursts": "quick_without_ball"}  # fmt: skip
-FINAL = ("aims", "long", "finish")  # folders whose players trained under the rules on the site
+FINAL = ("aims", "long", "finish", "long-final")  # folders whose players trained under the rules on the site
 # What was changed on the way, as share of the coached run: scripts/history.py COACHED and PLAN.md.
 CHANGES = ((0.133, "Conceding counts half"), (0.359, "New places at kick-ins"), (0.5, "More varied opponents"), (0.515, "Quick move"), (0.56, "Hard first-time kicks"),
            (0.575, "Tackles only poke"), (0.675, "Slower turning"), (0.735, "Faster kicks"), (0.749, "Turning with the ball"), (0.772, "Balls out cost"),
-           (0.8, "Quick move every 5 s"), (1.0, "Faster learning"), (1.2717, "Smaller steps"))  # fmt: skip
+           (0.8, "Quick move every 5 s"), (1.0, "Faster learning"))  # fmt: skip
 
 
 def written(name: str, net: Net) -> dict:
@@ -58,6 +58,8 @@ def main() -> None:
     (WEB / "nets").mkdir(parents=True, exist_ok=True)
     coach = ROOT / "coach"
     models, ratings = (json.loads((coach / f).read_text(encoding="utf-8")) for f in ("models.json", "elo.json"))
+    hidden = [m["name"] for m in models if m.get("hidden")]  # still rated and kept, but no longer on the page
+    models = [m for m in models if not m.get("hidden")]
     versions = json.loads((RUNS / "comparison" / "coached" / "versions.json").read_text(encoding="utf-8"))
     at = {(v["folder"], v["stage"]): v for v in versions}
     with (RUNS / "comparison" / "coached" / "log.csv").open(encoding="utf-8") as file:
@@ -91,10 +93,11 @@ def main() -> None:
         for b in names:
             if row := played.get(f"{code}|{files[a]}|{files[b]}"):
                 games[f"{a} {b}"] = row
+    own = lambda name: ratings["own_share"]["by"].get(name, ratings["own_share"]["value"])  # noqa: E731
     for ai in ais:
         ai["elo"] = ratings["ratings"][ai["name"]]
         ai["draws"] = ratings["draws"].get(ai["name"], 0)
-        ai["own"] = ratings["own_share"]["by"].get(ai["name"], ratings["own_share"]["value"])
+        ai["own"] = own(ai["name"])
     ais.sort(key=lambda a: -a["elo"])
 
     history.rate(versions)
@@ -105,7 +108,7 @@ def main() -> None:
         "code": code,
         "run": {"decisions": round(24 * total, 1), "hours": round(log[-1][1] / 3600, 1), "updates": len(log), "matches": 4096, "networks": 2,
                 "weights": sum(w[0].numel() for w in Net.load(ROOT / models[0]["file"].format(seed=71)).weights), "versions": len(versions)},
-        "ais": ais, "games": games, "changes": [{"share": round(s / total, 4), "what": w} for s, w in CHANGES], "curiosity": curious,
+        "ais": ais, "hidden": [{"name": n, "elo": ratings["ratings"][n], "own": own(n)} for n in hidden], "games": games, "changes": [{"share": round(s / total, 4), "what": w} for s, w in CHANGES], "curiosity": curious,
         "history": [{"share": round(v["share"] / total, 4), "elo": v["elo"], **look([v])} for v in versions],
     }  # fmt: skip
     (WEB / "site.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
