@@ -5,6 +5,7 @@ import { Arena, Match, TEAM } from "./arena.js";
 import { CHALLENGES, seats, TRIES, Try } from "./challenges.js";
 import { Coded } from "./coded.js";
 import { load } from "./players.js";
+import { track } from "./track.js";
 import { $, calm, COLOURS, h, keys, whole } from "./ui.js";
 
 const [site, bench] = await Promise.all(["data/site.json", "data/benchmark.json"].map((file) => fetch(file).then((r) => r.json())));
@@ -90,6 +91,7 @@ function nextTry() {
 function begin() {
   const go = () => {
     round = { done: [] };
+    track("challenge", { key: now.key, them: now.against });
     document.body.classList.add("playing");
     $("result").hidden = true;
     $("leave").hidden = false;
@@ -104,6 +106,7 @@ function begin() {
 }
 function finish() {
   const won = round.done.filter(Boolean).length;
+  track("challenge end", { key: now.key, them: now.against, won });
   arena.stop();
   const again = h("button", { type: "button", class: "go", onclick: begin }, "Play again");
   $("result").replaceChildren(h("h2", {}, `${won} of ${TRIES}`), compare(won / TRIES), h("div", { class: "choices" }, again, h("button", { type: "button", class: "small", onclick: leave }, "Leave")));
@@ -158,6 +161,7 @@ function below() {
 function ranking() {
   const task = async (e) => {
     const button = e.currentTarget;
+    track("copy task");
     try { await navigator.clipboard.writeText(await fetch("js/teams/task.txt").then((r) => r.text())); button.textContent = "Copied"; } catch { button.textContent = "Could not copy"; }
     setTimeout(() => { button.textContent = "Copy the task"; }, 1800);
   };
@@ -166,7 +170,7 @@ function ranking() {
 
   const known = [...new Set([best, ...teams.flatMap((t) => Object.keys(t.against))])].map((name) => by[name]);
   const list = [...teams.map((t) => ({ ...t, team: t })), ...known].sort((a, b) => b.elo - a.elo), most = list[0].elo;
-  const see = (row) => { if (row.team) Object.assign(now, { team: row.team, rival: null }); else now.rival = row.name; show(); $("stage").scrollIntoView({ block: "nearest" }); };
+  const see = (row) => { track("watch team", { name: row.name }); if (row.team) Object.assign(now, { team: row.team, rival: null }); else now.rival = row.name; show(); $("stage").scrollIntoView({ block: "nearest" }); };
   $("below").replaceChildren(h("table", { class: "ranking" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Team"), h("th", { scope: "col" }, "Elo"), h("th", { class: "act" }, h("span", { class: "unseen" }, "Watch")))),
     h("tbody", {}, list.map((row) => h("tr", { class: row.team ? "marked" : "", style: { "--mark": row.team ? "var(--orange)" : COLOURS[row.kind === "newest" ? "final" : row.kind] } },
       h("td", { class: "name" }, h("div", {}, row.team ? h("i", { class: "dot" }) : animal(row.name), row.name)),
@@ -183,7 +187,7 @@ function show() {
 }
 
 $("setup").addEventListener("change", (e) => {
-  if (e.target.name === "view") { now.view = e.target.value; history.replaceState(null, "", now.view === "teams" ? "#teams" : location.pathname); show(); }
+  if (e.target.name === "view") { now.view = e.target.value; if (now.view === "teams") track("teams"); history.replaceState(null, "", now.view === "teams" ? "#teams" : location.pathname); show(); }
   else if (e.target.name === "key") { now.key = e.target.value; below(); showChallenge(); }
 });
 $("setup").addEventListener("submit", (e) => { e.preventDefault(); if (now.view === "challenges") begin(); });

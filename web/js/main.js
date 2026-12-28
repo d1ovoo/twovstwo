@@ -4,6 +4,7 @@ import { Brain } from "./brain.js";
 import { duels, ladder, training } from "./numbers.js";
 import { load } from "./players.js";
 import { keepMatch, loadMatches, rival, you } from "./rating.js";
+import { track } from "./track.js";
 import { $, calm, COLOURS, h, keys, whole } from "./ui.js";
 
 const data = await fetch("data/site.json").then((r) => r.json());
@@ -128,6 +129,7 @@ async function begin(how, pair, rules) {
     showing = { ...pair, rules };
     $("result").hidden = true;
     follow(null);
+    if (how !== "watch") track("play", { mode: how, us: pair.us, them: pair.them, rules });
     const go = () => {
       const play = how !== "watch";
       document.body.classList.toggle("playing", play);
@@ -160,6 +162,7 @@ function finish(match) {
     keepMatch({ when: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`, mode: "with_ai", yellow: pair.us, blue: pair.them,
       rules: pair.rules === "quick" ? "dribbling" : "original", ...(pair.rules === "quick" ? { code: data.code, with: pair.us, against: pair.them, ranked: how === "ranked" } : {}), score: [a, b] });
   }
+  track("end", { mode: how, them: pair.them, result: a === b ? "drew" : a > b ? "won" : "lost", score: `${a}:${b}` });
   const title = a === b ? "Draw" : a > b ? (alone ? "You win" : how === "coop" ? "You both win" : "Player 1 wins") : how === "versus" ? "Player 2 wins" : `${pair.them} wins`;
   const r = alone && pair.rules === "quick" ? me() : null;
   const again = h("button", { type: "button", class: "go", onclick: () => begin(how, how === "ranked" ? picked() : pair, pair.rules) }, how === "ranked" ? "Next match" : "Play again");
@@ -170,7 +173,7 @@ function finish(match) {
   setTimeout(() => { if (!$("result").hidden) again.focus({ preventScroll: true }); }, 900); // later, or a kick with Space would press it
 }
 
-$("setup").addEventListener("submit", (e) => { e.preventDefault(); begin(mode(), picked(), $("rules").value); if (mode() === "watch") $("stage").scrollIntoView({ block: "nearest" }); });
+$("setup").addEventListener("submit", (e) => { e.preventDefault(); begin(mode(), picked(), $("rules").value); if (mode() === "watch") { track("watch", picked()); $("stage").scrollIntoView({ block: "nearest" }); } });
 $("leave").addEventListener("click", leave);
 addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("playing")) leave(); });
 $("pause").addEventListener("click", () => { arena.paused = !arena.paused; $("pause").textContent = arena.paused ? "Resume" : "Pause"; });
@@ -183,6 +186,7 @@ $("speed").addEventListener("click", (e) => {
 
 /** From anywhere on the page: show these two playing. */
 function watch(a, b = a) {
+  track("watch", { us: a, them: b });
   Object.assign(chosen, { us: a, them: b });
   $("setup").elements.mode.value = "watch";
   choices();

@@ -1,0 +1,28 @@
+/* Only what the private page with the visits adds to style.css. */
+#stats { max-width: 1500px; margin: 0 auto; padding: 1.5rem var(--edge) 5rem; display: grid; gap: 3.2rem; }
+#stats > section, .lists > section { padding: 0; margin: 0; max-width: none; min-width: 0; }
+#stats h2 { font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; margin-bottom: .8rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.6rem 2rem; }
+.tiles span { display: block; color: var(--soft); }
+.tiles strong { display: block; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.15; white-space: nowrap; }
+
+.columns { display: flex; align-items: stretch; height: 13rem; border-bottom: 1px solid var(--grey); }
+.columns button { flex: 1; min-width: 0; display: flex; align-items: end; justify-content: center; background: none; border: 0; padding: 0 1px; }
+.columns i { display: block; width: 100%; max-width: 24px; height: calc(var(--share) * 100%); background: var(--orange); border-radius: 4px 4px 0 0; }
+.columns button:hover, .columns button:focus-visible { background: var(--grid); }
+.ends { display: flex; justify-content: space-between; color: var(--soft); padding-top: .4rem; font-size: .92rem; }
+
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2.6rem 3rem; }
+.list { width: 100%; border-collapse: collapse; }
+.list td, .list th { padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); font-weight: 400; text-align: left; }
+.list th { color: var(--soft); font-size: .88rem; padding-top: 0; }
+.list td:not(:first-child), .list th:not(:first-child) { text-align: right; width: 1%; white-space: nowrap; padding-right: 0; padding-left: 1rem; font-variant-numeric: tabular-nums; }
+.list td:first-child { background: linear-gradient(var(--ink), var(--ink)) 0 100% / calc(var(--share) * 100%) 3px no-repeat; }
+
+.visits { list-style: none; margin: 0; padding: 0; }
+.visits li { display: grid; grid-template-columns: 9rem 5rem 15rem minmax(0, 1fr); gap: .2rem 1.2rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
+.visits li > :not(:last-child) { color: var(--soft); }
+.visits li > b { color: var(--text) !important; font-weight: 600; }
+.asks { display: flex; gap: .6rem; }
+.asks input { border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); padding: .4rem .7rem; }
+@media (max-width: 760px) { .visits li { grid-template-columns: auto 1fr; } .visits li > :nth-child(n+3) { grid-column: 1 / -1; } }

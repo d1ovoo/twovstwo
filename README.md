@@ -12,6 +12,7 @@ Neural networks that started clueless and learned 2v2 football by playing each o
 - **The players** are small networks: 33 numbers in (where everybody and the ball are, and how they move), two layers of 256 neurons, and out come the direction and the kick. Each player only controls itself, so passing had to be discovered.
 - **The training** (`football/learn.py`) is self-play with PPO. A coach changed the recipe along the way, and win rate decided what stayed.
 - **The website** (`web/`) is only files, with no server and no build step. The game and the networks run in your browser; `tests/test_web.py` checks step by step that it is the same game the players trained in.
+- **Visits** are counted (`web/js/track.js`) without cookies, and no names or IP addresses are kept: which AI was played, how it ended, how long the visit was, the country, and the site it came from.
 
 ## The website on your computer
 
