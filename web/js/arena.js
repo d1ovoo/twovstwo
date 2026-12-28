@@ -301,6 +301,7 @@ export class Arena {
     pen.beginPath(); pen.arc(X(0), Y(0), 3 * z, 0, 7); pen.stroke();
     pen.beginPath(); pen.arc(X(0), Y(0), 0.14 * z, 0, 7); pen.fillStyle = INK; pen.fill();
     for (const s of [-1, 1]) { // a free kick is never taken closer than this to the goal
+      pen.strokeStyle = INK; pen.lineWidth = Math.max(1, 0.05 * z);
       pen.beginPath(); pen.arc(X(s * LENGTH), Y(0), 6 * z, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? 3 * Math.PI / 2 : Math.PI / 2); pen.stroke();
       const left = s > 0 ? X(LENGTH) : X(-LENGTH - 1.3), wide = 1.3 * z;
       pen.save();
