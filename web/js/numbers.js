@@ -36,6 +36,7 @@ export function ladder(data, you, play) {
     return r;
   };
   const mine = people("marked", COLOURS.newest, "You"), average = people("", "var(--soft)", person(), "Average human");
+  average.range.remove(); // so close to the number, it looked like a mistake
 
   function draw(animate) {
     const [, title, text] = METRICS[metric], me = metric === "elo" ? you() : null, human = metric === "elo" ? data.human : null;
