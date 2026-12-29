@@ -108,6 +108,7 @@ def main() -> None:
         "code": code,
         "run": {"decisions": round(24 * total, 1), "hours": round(log[-1][1] / 3600, 1), "updates": len(log), "matches": 4096, "networks": 2,
                 "weights": sum(w[0].numel() for w in Net.load(ROOT / models[0]["file"].format(seed=71)).weights), "versions": len(versions)},
+        "human": json.loads((coach / "human.json").read_text(encoding="utf-8")),  # scripts/human_elo.sql
         "ais": ais, "hidden": [{"name": n, "elo": ratings["ratings"][n], "own": own(n)} for n in hidden], "games": games, "changes": [{"share": round(s / total, 4), "what": w} for s, w in CHANGES], "curiosity": curious,
         "history": [{"share": round(v["share"] / total, 4), "elo": v["elo"], **look([v])} for v in versions],
     }  # fmt: skip

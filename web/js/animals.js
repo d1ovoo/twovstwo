@@ -310,3 +310,12 @@ export function animal(name, label = "") {
   return svg;
 }
 export const rowsOf = (name) => grids[name];
+
+export function person() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 18 14"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true"); svg.classList.add("person");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M7 0h4v4h-4zM5 5h8v5h-8zM6 10h2v4h-2zM10 10h2v4h-2z");
+  svg.append(path);
+  return svg;
+}

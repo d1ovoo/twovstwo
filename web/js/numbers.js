@@ -1,6 +1,6 @@
 /** The sections below the match: ladder, training and duels. Everything comes from data/site.json. */
 
-import { animal } from "./animals.js";
+import { animal, person } from "./animals.js";
 import { $, calm, COLOURS, h, KINDS, noTip, s, tip, whole } from "./ui.js";
 
 const one = (v) => v.toFixed(1), two = (v) => v.toFixed(2), share = (v) => `${Math.round(100 * v)}%`;
@@ -29,24 +29,29 @@ export function ladder(data, you, play) {
       h("td", { class: "act" }, h("button", { type: "button", class: "small", "aria-label": `Play ${ai.name}`, onclick: () => play(ai.name) }, "Play")));
     rows.set(ai.name, { ai, row, bar, value });
   }
-  const mine = { row: h("tr", { class: "marked", style: { "--mark": COLOURS.newest } }), bar: h("i"), value: h("b"), range: h("i", { class: "range" }) };
-  const count = h("td", { class: "right" });
-  mine.row.append(h("td", { class: "name" }, h("div", {}, h("i", { class: "dot" }), "You")), h("td", {}, h("div", { class: "bar" }, mine.bar, mine.range, mine.value)), count, h("td", { class: "act" }));
+  /** A row for people: a rating with its likely range, and the matches behind it. */
+  const people = (kind, colour, ...name) => {
+    const r = { bar: h("i"), value: h("b"), range: h("i", { class: "range" }), count: h("td", { class: "right" }) };
+    r.row = h("tr", { class: kind, style: { "--mark": colour } }, h("td", { class: "name" }, h("div", {}, h("i", { class: "dot" }), name)), h("td", {}, h("div", { class: "bar" }, r.bar, r.range, r.value)), r.count, h("td", { class: "act" }));
+    return r;
+  };
+  const mine = people("marked", COLOURS.newest, "You"), average = people("", "var(--soft)", person(), "Average human");
 
   function draw(animate) {
-    const [, title, text] = METRICS[metric], me = metric === "elo" ? you() : null;
+    const [, title, text] = METRICS[metric], me = metric === "elo" ? you() : null, human = metric === "elo" ? data.human : null;
     const of = (ai) => (metric === "elo" ? ai.elo : ai.style[metric]);
     const list = [...rows.values()].map((r) => ({ ...r, v: of(r.ai) }));
-    if (me) list.push({ ...mine, v: me.rating });
+    const rated = [[mine, me], [average, human]].filter(([, is]) => is);
+    for (const [r, is] of rated) list.push({ ...r, v: is.rating });
     list.sort((a, b) => b.v - a.v);
     const most = Math.max(...list.map((r) => r.v), me ? me.high : 0) || 1, before = new Map(list.map((r) => [r.row, r.row.isConnected ? r.row.getBoundingClientRect().top : null]));
     head.textContent = title;
     for (const r of list) { r.bar.style.setProperty("--share", Math.max(0, r.v) / most); r.value.textContent = text(r.v); }
-    if (me) {
+    for (const [r, is] of rated) {
       const at = (v) => `calc(${Math.max(0, v) / most} * (100% - 5rem))`;
-      mine.range.style.left = at(me.low); mine.range.style.right = `calc(100% - ${at(me.high)})`;
-      mine.range.title = `Probably between ${me.low} and ${me.high}`;
-      count.textContent = `${me.matches} match${me.matches > 1 ? "es" : ""}`;
+      r.range.style.left = at(is.low); r.range.style.right = `calc(100% - ${at(is.high)})`;
+      r.range.title = `Probably between ${is.low} and ${is.high}`;
+      r.count.textContent = `${whole(is.matches)} match${is.matches > 1 ? "es" : ""}`;
     }
     body.replaceChildren(...list.map((r) => r.row));
     if (animate && !calm.matches) for (const r of list) {

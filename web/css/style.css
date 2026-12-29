@@ -174,7 +174,7 @@ main > section:not(.play) { padding-top: clamp(4.5rem, 9vw, 7.5rem); }
 .ranking .name { width: 17rem; font-size: 1.3rem; letter-spacing: -.02em; white-space: nowrap; }
 .ranking .name div { display: flex; align-items: center; gap: .7rem; }
 .dot { width: .62rem; height: .62rem; border-radius: 50%; background: var(--mark); flex: none; }
-.ranking .animal { width: 2.45rem; }
+.ranking .animal, .ranking .person { width: 2.45rem; }
 .badge { background: var(--orange); font-size: .78rem; font-weight: 700; letter-spacing: 0; border-radius: 3px; padding: .12rem .4rem; }
 .bar { display: flex; align-items: center; gap: .7rem; position: relative; }
 .bar i { flex: none; height: 1.2rem; background: var(--mark); border-radius: 0 3px 3px 0; min-width: 2px; width: calc(var(--share) * (100% - 5rem)); transition: width .5s cubic-bezier(.3, 0, .1, 1); }
@@ -269,7 +269,7 @@ footer a { color: var(--text); text-underline-offset: .3em; }
   .side { font-size: 1.02rem; flex-direction: column; align-items: flex-start; gap: .2rem; } .side.right { flex-direction: column; align-items: flex-end; }
   .score { font-size: 2.4rem; }
   .ranking .right { display: none; }
-  .ranking .name { width: 9.2rem; font-size: 1.08rem; } .ranking .name div { gap: .45rem; } .ranking .animal { width: 2rem; }
+  .ranking .name { width: 9.2rem; font-size: 1.08rem; white-space: normal; line-height: 1.1; } .ranking .name div { gap: .45rem; } .ranking .animal, .ranking .person { width: 2rem; }
   .ranking .act { width: 3.6rem; } .bar b { font-size: 1.05rem; } .bar i { width: calc(var(--share) * (100% - 4rem)); }
   .badge { display: none; }
   .tabs { gap: .2rem 1.1rem; }

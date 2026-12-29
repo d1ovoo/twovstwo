@@ -1,4 +1,4 @@
-import { animal } from "./animals.js";
+import { animal, person } from "./animals.js";
 import { Arena, TEAM } from "./arena.js";
 import { Brain } from "./brain.js";
 import { duels, ladder, training } from "./numbers.js";
@@ -20,15 +20,6 @@ const chosen = { us: data.ais[0].name, them: data.ais[1].name }; // what the nex
 let active = "them", showing = null;
 const mode = () => new FormData($("setup")).get("mode");
 const picked = () => { if (mode() !== "ranked") return { ...chosen }; const r = rival(data); return { us: r, them: r }; };
-
-function person() {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 18 14"); svg.setAttribute("shape-rendering", "crispEdges"); svg.setAttribute("aria-hidden", "true"); svg.classList.add("person");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", "M7 0h4v4h-4zM5 5h8v5h-8zM6 10h2v4h-2zM10 10h2v4h-2z");
-  svg.append(path);
-  return svg;
-}
 
 function choices() {
   const how = mode(), now = picked(), rated = how === "ranked", rules = $("rules").value;
