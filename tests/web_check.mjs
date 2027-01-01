@@ -1,4 +1,4 @@
-/** The browser's side of tests/test_web.py: node tests/web_check.mjs FOLDER, or node tests/web_check.mjs keys, or benchmark */
+/** The browser's side of tests/test_web.py: node tests/web_check.mjs FOLDER, or node tests/web_check.mjs keys, or benchmark, or replay */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Game, RULES, SEES } from "../web/js/game.js";
@@ -6,6 +6,7 @@ import { Bot, Net } from "../web/js/players.js";
 
 if (process.argv[2] === "keys") { console.log(JSON.stringify(await keys())); process.exit(); }
 if (process.argv[2] === "benchmark") { console.log(JSON.stringify(await benchmark())); process.exit(); }
+if (process.argv[2] === "replay") { console.log(JSON.stringify(await replay())); process.exit(); }
 const folder = process.argv[2], job = JSON.parse(readFileSync(join(folder, "job.json"), "utf8"));
 const floats = (name) => { const b = readFileSync(join(folder, name)); return new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); };
 const size = Object.values(job.fields).reduce((a, b) => a + b, 0);
@@ -144,5 +145,34 @@ async function benchmark() {
   }
   const act = (play) => { const c = new Coded(play), { move, kick } = c.act(g.see(0)); return [move, kick, c.failed]; };
   found.wrong = [act(() => { throw new Error("no"); }), act(() => ({ move: 12, kick: 7 })), act(() => undefined), act(() => ({ move: 3, kick: 2 }))];
+  return found;
+}
+
+/** Whole matches with somebody at the keys, and the same matches as they are kept. */
+async function replay() {
+  globalThis.matchMedia = () => ({ matches: false });
+  const { Match } = await import("../web/js/arena.js"), { Film, Replay } = await import("../web/js/replay.js"), bot = new Bot();
+  const found = { off: 0, goals: 0, outs: 0, bursts: 0, steps: [], wrong: 0, size: 0 };
+  const apart = (a, b) => { [a.ball, ...a.pos].forEach((p, n) => p.forEach((v, i) => { found.off = Math.max(found.off, Math.abs(v - [b.ball, ...b.pos][n][i])); })); };
+  for (let seed = 1; seed <= 12; seed++) {
+    const real = new Match({ mode: "solo", minds: [bot, bot, bot, bot], rules: "quick", seed, film: new Film() }), steps = [];
+    while (!real.over) {
+      const t = steps.length, seen = real.tick([{ x: (t >> 6) % 3 - 1, y: (t >> 7) % 3 - 1, kick: (t >> 4) % 4 }]);
+      steps.push({ seen, ball: [...real.game.ball], pos: real.game.pos.map((p) => [...p]), score: [...real.game.score], left: real.left, piece: real.piece });
+    }
+    const text = real.film.text(), kept = new Replay(text, { mode: "solo", rules: "quick" });
+    found.size = text.length;
+    let n = 0, fresh = false;
+    while (!kept.over) {
+      const want = steps[n++], seen = kept.tick();
+      if (!want.seen.goal) apart(kept.game, want); // after a goal the next moment stands in for the kick-off
+      else apart(seen.goal.from, want.seen.goal.from);
+      if (!fresh) apart(seen.before, want.seen.before);
+      fresh = Boolean(want.seen.goal);
+      found.goals += fresh; found.outs += Boolean(want.seen.out); found.bursts += want.seen.burst > 0;
+      found.wrong += String([seen.goal?.team, seen.out?.kind, seen.struck, seen.burst, kept.game.score, kept.left, kept.piece]) !== String([want.seen.goal?.team, want.seen.out?.kind, want.seen.struck, want.seen.burst, want.score, want.left, want.piece]);
+    }
+    found.steps.push(n - steps.length);
+  }
   return found;
 }

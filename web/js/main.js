@@ -4,7 +4,8 @@ import { Brain } from "./brain.js";
 import { duels, ladder, training } from "./numbers.js";
 import { load } from "./players.js";
 import { keepMatch, loadMatches, rival, you } from "./rating.js";
-import { track } from "./track.js";
+import { Film, keeps } from "./replay.js";
+import { keepWin, track } from "./track.js";
 import { $, calm, COLOURS, h, keys, whole } from "./ui.js";
 
 const data = await fetch("data/site.json").then((r) => r.json());
@@ -130,7 +131,7 @@ async function begin(how, pair, rules) {
       sides(how, pair);
       if (play) scrollTo({ top: 0, behavior: "instant" });
       arena.speed = play ? 1 : Number(document.querySelector("#speed [aria-pressed=true]").dataset.speed);
-      arena.start({ mode: how, minds, rules, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
+      arena.start({ mode: how, minds, rules, film: keeps(how, pair.them) ? new Film() : null, seed: crypto.getRandomValues(new Uint32Array(1))[0] });
       $("pause").textContent = arena.paused ? "Resume" : "Pause";
       if (play) $("pitch").focus({ preventScroll: true });
     };
@@ -154,6 +155,7 @@ function finish(match) {
       rules: pair.rules === "quick" ? "dribbling" : "original", ...(pair.rules === "quick" ? { code: data.code, with: pair.us, against: pair.them, ranked: how === "ranked" } : {}), score: [a, b] });
   }
   track("end", { mode: how, them: pair.them, result: a === b ? "drew" : a > b ? "won" : "lost", score: `${a}:${b}` });
+  if (match.film && a > b) keepWin({ mode: how, us: pair.us, them: pair.them, rules: pair.rules, score: `${a}:${b}` }, match.film);
   const title = a === b ? "Draw" : a > b ? (alone ? "You win" : how === "coop" ? "You both win" : "Player 1 wins") : how === "versus" ? "Player 2 wins" : `${pair.them} wins`;
   const r = alone && pair.rules === "quick" ? me() : null;
   const again = h("button", { type: "button", class: "go", onclick: () => begin(how, how === "ranked" ? picked() : pair, pair.rules) }, how === "ranked" ? "Next match" : "Play again");

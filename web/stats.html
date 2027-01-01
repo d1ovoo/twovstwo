@@ -19,6 +19,29 @@
   <div class="chips" id="range" role="group" aria-label="Days"></div>
 </header>
 <main id="stats" aria-live="polite"></main>
+<dialog id="play" class="film" aria-label="Match">
+  <div class="stage">
+    <div class="board">
+      <span class="side" id="sideA"></span>
+      <span class="middle"><output class="score" id="score">0 : 0</output></span>
+      <span class="side right" id="sideB"></span>
+    </div>
+    <div class="field">
+      <canvas id="pitch" role="img" aria-label="Football pitch, seen from above"></canvas>
+      <p id="call" class="call" role="status"></p>
+      <div id="hint" hidden></div>
+    </div>
+    <div class="under">
+      <div class="time"><span id="clock">60</span><i id="timeline"></i></div>
+      <button type="button" id="pause" class="small">Pause</button>
+      <div class="chips" id="speed" role="group" aria-label="Speed">
+        <button type="button" data-speed="0.5" aria-pressed="false">½×</button><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button>
+      </div>
+      <button type="button" id="close" class="small">Close</button>
+    </div>
+    <div id="touch" hidden><div id="stick"><i></i></div></div>
+  </div>
+</dialog>
 <div class="tip" id="tip" hidden></div>
 </body>
 </html>

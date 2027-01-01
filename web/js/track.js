@@ -4,7 +4,7 @@ const HOSTS = ["twovstwo.vercel.app", "test.localhost"]; // the second one is fo
 const API = "https://plsnlqeymbyjbpntauqg.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_dWq92dhgIhp-JlThWsYhRQ_zd2jK6fn"; // may only add visits
 export const OWN = "twovstwo own"; // set on devices that opened stats.html: their visits do not count
 
-export const call = (name, body) => fetch(API + name, { method: "POST", keepalive: true, headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const call = (name, body, keepalive = true) => fetch(API + name, { method: "POST", keepalive, headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 let own = false;
 try { own = Boolean(localStorage.getItem(OWN)); } catch { /* private window */ }
@@ -15,6 +15,11 @@ let ready = null;
 /** Never throws and never waits: the page has to work the same without it. */
 export function track(kind, data = {}) {
   if (on) ready.then(() => call("track", { view, kind, data })).catch(() => {});
+}
+
+/** Sends a win with the whole match. It is too large to be sent while the page closes. */
+export function keepWin(data, film) {
+  if (on) ready.then(() => call("keep_win", { view, data, film: film.text() }, false)).catch(() => {});
 }
 
 function source() {

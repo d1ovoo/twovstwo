@@ -1,6 +1,9 @@
 /** The private page with the visits. It opens with the key in the link (stats.html#key), which this device then remembers. */
 
+import { animal } from "./animals.js";
+import { Arena, TEAM } from "./arena.js";
 import { CHALLENGES } from "./challenges.js";
+import { Replay } from "./replay.js";
 import { call, OWN } from "./track.js";
 import { $, h, noTip, tip, whole } from "./ui.js";
 
@@ -43,7 +46,44 @@ function list(title, rows, name = (r) => r.name, more = [], unit = "Visits") {
     h("tbody", {}, rows.map((r) => h("tr", {}, h("td", { style: { "--share": r.n / most } }, name(r)), h("td", {}, whole(r.n)), more.map(([, value]) => h("td", {}, value(r))))))));
 }
 
-function draw(d) {
+const when = (at) => new Date(at).toLocaleString("en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+// --- a kept win on the pitch ---------------------------------------------------------------------------------------------
+
+let arena = null, again = null;
+function pauseText() { $("pause").textContent = arena.match?.over ? "Again" : arena.paused ? "Resume" : "Pause"; }
+
+async function watch(win) {
+  const side = (id, name, text, colour) => { $(id).style.setProperty("--mark", colour); $(id).replaceChildren(animal(name), h("span", {}, text)); };
+  side("sideA", win.data.us, win.data.mode === "coop" ? "Players 1 and 2" : `Person and ${win.data.us}`, TEAM[0]);
+  side("sideB", win.data.them, win.data.them, TEAM[1]);
+  $("play").showModal();
+  arena ??= new Arena({
+    score: (score) => { $("score").textContent = `${score[0]} : ${score[1]}`; },
+    clock: (left) => { $("clock").textContent = Math.ceil(left / 10); $("timeline").style.setProperty("--gone", 1 - left / 600); },
+    thought() {}, pick() {}, over: pauseText,
+  });
+  const mine = again = async () => {
+    try {
+      const answer = await (win.film ??= call("wins", { key, id: win.id }).then((r) => { if (!r.ok) throw new Error(); return r.json(); }));
+      if (again !== mine || !$("play").open) return;
+      arena.start({ mode: "watch", match: new Replay(answer, win.data) });
+      pauseText();
+    } catch { win.film = null; if (again === mine) arena.say("The match did not load", 0, true); }
+  };
+  arena.say("");
+  mine();
+}
+$("play").addEventListener("close", () => { again = null; arena?.stop(); });
+$("close").addEventListener("click", () => $("play").close());
+$("pause").addEventListener("click", () => { if (!arena?.match) return; if (arena.match.over) again(); else { arena.paused = !arena.paused; pauseText(); } });
+$("speed").addEventListener("click", (e) => {
+  if (!e.target.dataset.speed) return;
+  arena.speed = Number(e.target.dataset.speed);
+  for (const b of $("speed").children) b.setAttribute("aria-pressed", String(b === e.target));
+});
+
+function draw(d, wins) {
   const most = Math.max(1, ...d.days.map((x) => x.visitors));
   const tile = (name, value) => h("div", {}, h("span", {}, name), h("strong", {}, value));
   box.replaceChildren(
@@ -63,8 +103,11 @@ function draw(d) {
       list("Came from", d.sources, (r) => r.name ?? "Directly"),
       list("Country", d.countries, (r) => country(r.name)),
       list("Device", d.devices, (r) => r.name ?? "Unknown")),
+    h("section", {}, h("h2", {}, "Wins against Kraken and Hydra"), !wins.length ? h("p", { class: "quiet" }, "Nothing yet") : h("ol", { class: "visits wins" }, wins.map((w) => h("li", {},
+      h("span", {}, when(w.at)), h("b", {}, w.data.score.replace(":", " : ")), h("span", {}, [country(w.country), w.device].filter(Boolean).join(", ")),
+      h("span", {}, `${say(MODES, w.data.mode)}, ${w.data.mode === "coop" ? "" : `with ${w.data.us} `}v ${w.data.them}`), h("button", { type: "button", class: "small", onclick: () => watch(w) }, "Watch"))))),
     h("section", {}, h("h2", {}, "Latest visits"), h("ol", { class: "visits" }, d.recent.map((v) => h("li", {},
-      h("span", {}, new Date(v.started).toLocaleString("en", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })), h("b", {}, time(v.active)),
+      h("span", {}, when(v.started)), h("b", {}, time(v.active)),
       h("span", {}, [country(v.country), v.device, v.source].filter(Boolean).join(", ")), h("span", {}, v.events.map(words).join(" → ") || "Only looked"))))));
 }
 
@@ -77,13 +120,14 @@ async function refresh() {
   if (!key) return ask("");
   const mine = ++turn;
   try {
-    const answer = await call("stats", { key, days, zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    const [answer, wins] = await Promise.all([call("stats", { key, days, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+      call("wins", { key }).then((r) => (r.ok ? r.json() : [])).catch(() => [])]);
     const found = await answer.json();
     if (mine !== turn) return;
     if (found?.code === "28000") return ask("Wrong key");
     if (!answer.ok) throw new Error(found?.message);
     store.set(KEY, key); store.set(OWN, "1");
-    draw(found);
+    draw(found, wins);
   } catch { if (mine === turn && !box.children.length) box.replaceChildren(h("p", {}, "The visits did not load. Try again in a minute.")); }
 }
 
@@ -93,4 +137,4 @@ $("range").append(...[1, 7, 30, 90].map((n) => h("button", { type: "button", "ar
   refresh();
 } }, n === 1 ? "Today" : `${n} days`)));
 refresh();
-setInterval(() => { if (key && !document.hidden && !document.querySelector(".asks") && !box.contains(document.activeElement)) refresh(); }, 30_000);
+setInterval(() => { if (key && !document.hidden && !$("play").open && !document.querySelector(".asks") && !box.contains(document.activeElement)) refresh(); }, 30_000);

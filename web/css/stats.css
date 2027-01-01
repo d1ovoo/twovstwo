@@ -23,6 +23,10 @@
 .visits li { display: grid; grid-template-columns: 9rem 5rem 15rem minmax(0, 1fr); gap: .2rem 1.2rem; padding: .7rem 0; border-top: 1px solid var(--rule); }
 .visits li > :not(:last-child) { color: var(--soft); }
 .visits li > b { color: var(--text) !important; font-weight: 600; }
+.wins li { grid-template-columns: 9rem 5rem 15rem minmax(0, 1fr) auto; align-items: center; }
+.film { border: 1px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--text); padding: 1.2rem; width: min(100vw - 1.5rem, (100dvh - 13rem) * var(--ratio) + 2.4rem); max-width: none; max-height: none; }
+.film .field { overflow: clip; overflow-clip-margin: 2px; } /* "Goal" starts larger than the pitch */
+.film::backdrop { background: rgb(42 41 37 / .45); }
 .asks { display: flex; gap: .6rem; }
 .asks input { border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); padding: .4rem .7rem; }
-@media (max-width: 760px) { .visits li { grid-template-columns: auto 1fr; } .visits li > :nth-child(n+3) { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .visits li { grid-template-columns: auto 1fr; } .film .under { flex-wrap: wrap; } .film .time { flex-basis: 100%; } .wins .small { justify-self: start; } .visits li > :nth-child(n+3) { grid-column: 1 / -1; } }

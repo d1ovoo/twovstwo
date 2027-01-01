@@ -17,8 +17,8 @@ function ownWay(x, y, team) {
 }
 
 export class Match {
-  constructor({ mode, minds, rules, seed }) {
-    Object.assign(this, { mode, minds, humans: HUMANS[mode], left: MATCH, over: false, piece: 0 });
+  constructor({ mode, minds, rules, seed, film = null }) {
+    Object.assign(this, { mode, minds, film, humans: HUMANS[mode], left: MATCH, over: false, piece: 0 });
     this.game = new Game(RULES[rules], seed);
     this.move = [0, 0, 0, 0];
     this.kick = [0, 0, 0, 0];
@@ -50,11 +50,13 @@ export class Match {
     for (const k of this.humans) if (game.used & (1 << k)) this.armed[k] &&= this.kick[k] === 0;
     for (let k = 0; k < 4; k++) if (game.burst & (1 << k)) this.bursts[k >> 1]++;
     if (decided && --this.left <= 0) this.over = true;
-    return {
+    const seen = {
       before, thought, struck: game.struck, burst: game.burst, passed: game.passed,
       out: game.out && { kind: game.out, taker: game.taker },
       goal: game.goal && { team: game.goal > 0 ? 0 : 1, from: game.last, scorer: game.scorer, assisted: game.stats.some((s, t) => s[S.assists] > assists[t]) },
     };
+    this.film?.note(seen, game);
+    return seen;
   }
 
   stats() {
@@ -371,7 +373,7 @@ export class Arena {
         pen.strokeStyle = team; pen.globalAlpha = share < 1 ? 0.45 : 0.9; pen.lineWidth = 0.07 * z; pen.stroke(); pen.globalAlpha = 1;
       }
       if (own >= 0) {
-        const text = m.humans.length > 1 ? String(own + 1) : "You", lift = 1.02 * z;
+        const text = m.humans.length > 1 ? String(own + 1) : m.label ?? "You", lift = 1.02 * z;
         pen.fillStyle = INK; pen.font = `600 ${Math.max(12, 0.62 * z)}px "Host Grotesk", sans-serif`; pen.textAlign = "center"; pen.textBaseline = "alphabetic";
         pen.strokeStyle = SHEET; pen.lineWidth = 5; pen.lineJoin = "round"; pen.strokeText(text, x, y - lift - 0.18 * z); // readable on top of a line
         pen.fillText(text, x, y - lift - 0.18 * z);

@@ -162,3 +162,12 @@ def test_the_benchmark_page_is_up_to_date() -> None:
 def weights(shape: list[int]) -> int:
     sees, width, outputs = shape
     return (sees + 1) * width + (width + 1) * width + (width + 1) * outputs
+
+
+def test_a_kept_match_is_shown_as_it_was_played() -> None:
+    done = subprocess.run(["node", str(ROOT / "tests" / "web_check.mjs"), "replay"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-2000:]
+    found = json.loads(done.stdout)
+    assert found["off"] <= 0.00051 and found["wrong"] == 0 and set(found["steps"]) == {0}  # half a millimetre, from rounding
+    assert found["goals"] > 5 and found["outs"] > 20 and found["bursts"] > 20  # otherwise little was tested
+    assert found["size"] == 88032  # the database accepts only this size: 66,022 bytes as text
