@@ -64,7 +64,7 @@ Scrub across 220 measured checkpoints (116 simulated years of football per netwo
       <p align="center"><sub><strong>Head-to-head duels</strong> — 16×16 win-rate matrix across 96,000 simulated matches.</sub></p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://twovstwo.vercel.app/benchmark.html">
+      <a href="https://twovstwo.vercel.app/benchmark.html#teams">
         <img src="docs/assets/benchmark.png" alt="Elo leaderboard comparing self-play neural networks against LLM-written teams" />
       </a>
       <p align="center"><sub><strong>AI model benchmark</strong> — self-play networks vs hand-coded teams written by frontier LLMs.</sub></p>
